@@ -95,9 +95,14 @@ describe('залежності (DEPENDENCIES-v9)', () => {
 			.filter((line) => !/^\s*#/.test(line))
 			.join('\n');
 
-		expect(/run:\s*npm run audit:ci/.test(workflows), 'у workflow немає кроку npm run audit:ci').toBe(true);
+		expect(
+			/run:\s*npm run audit:ci/.test(workflows),
+			'у workflow немає кроку npm run audit:ci'
+		).toBe(true);
 		const wrapper = read('scripts/check-audit.mjs');
-		expect(wrapper, 'обгортка аудиту не знайдена або не містить поріг high/critical').toMatch(/'high',\s*'critical'/);
+		expect(wrapper, 'обгортка аудиту не знайдена або не містить поріг high/critical').toMatch(
+			/'high',\s*'critical'/
+		);
 	});
 
 	it('дії GitHub беруться за мажором, а не за гілкою', () => {
