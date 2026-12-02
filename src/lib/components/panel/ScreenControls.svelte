@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { IconSliders } from '$lib/config/icons';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { IconSliders } from '#lib/config/icons.ts';
 	import {
 		ATTENTION_MODES,
 		attentionState,
 		type AttentionMode
-	} from '$lib/services/attention.svelte';
-	import { colorOf } from '$lib/config/trackColors';
-	import type { Panel } from '$lib/net/panelTypes';
-	import ColorPalette from '$lib/components/ui/ColorPalette.svelte';
-	import Picker from '$lib/components/ui/Picker.svelte';
-	import ViewPicker from '$lib/components/ui/ViewPicker.svelte';
+	} from '#lib/services/attention.svelte.ts';
+	import { colorOf } from '#lib/config/trackColors.ts';
+	import type { Panel } from '#lib/net/panelTypes.ts';
+	import ColorPalette from '#lib/components/ui/ColorPalette.svelte';
+	import Picker from '#lib/components/ui/Picker.svelte';
+	import ViewPicker from '#lib/components/ui/ViewPicker.svelte';
 
 	/**
 	 * КЕРУВАННЯ ЕКРАНОМ — ОКРЕМОЮ КАРТКОЮ, а не хвостом картки дошки.

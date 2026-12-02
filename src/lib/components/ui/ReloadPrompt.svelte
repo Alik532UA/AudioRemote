@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { CHECK_EVERY_MS, createUpdateSchedule } from '$lib/services/updateCheck';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { CHECK_EVERY_MS, createUpdateSchedule } from '#lib/services/updateCheck.ts';
 
 	/**
 	 * ПРОПОЗИЦІЯ ОНОВИТИСЯ — саме пропозиція, а не оновлення.

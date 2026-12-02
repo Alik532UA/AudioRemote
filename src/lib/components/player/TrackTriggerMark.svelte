@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { IconLater, IconZap } from '$lib/config/icons';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import type { TrackTrigger } from '$lib/triggers/trigger';
+	import { IconLater, IconZap } from '#lib/config/icons.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import type { TrackTrigger } from '#lib/triggers/trigger.ts';
 
 	interface Props {
 		trackId: string;

@@ -1,5 +1,5 @@
-import { normalizeBoardId, normalizePassword } from '$lib/board/secret';
-import { readJson, writeJson } from '$lib/services/storage';
+import { normalizeBoardId, normalizePassword } from '#lib/board/secret.ts';
+import { readJson, writeJson } from '#lib/services/storage.ts';
 import { isStartBoard, isStartPage, type StartBoard, type StartPage } from './startPage.svelte';
 
 /**

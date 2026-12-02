@@ -2,9 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import DeckLog from './DeckLog.svelte';
-import type { BoardTrack } from '$lib/board/editor';
-import { deckLog } from '$lib/services/deckLog.svelte';
-import { colorOf } from '$lib/config/trackColors';
+import type { BoardTrack } from '#lib/board/editor.ts';
+import { deckLog } from '#lib/services/deckLog.svelte.ts';
+import { colorOf } from '#lib/config/trackColors.ts';
 
 /**
  * ЗАПИС ПРО ТРЕК — ТОГО Ж КОЛЬОРУ, ЩО Й ТРЕК.

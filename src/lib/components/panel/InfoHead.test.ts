@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import InfoHead from './InfoHead.svelte';
-import { panelLog } from '$lib/services/panelLog.svelte';
-import type { PanelNotice } from '$lib/panel/apply';
+import { panelLog } from '#lib/services/panelLog.svelte.ts';
+import type { PanelNotice } from '#lib/panel/apply.ts';
 
 function renderHead(
 	props = { name: 'Головна', id: 'TEST1', helpers: '2 помічники', names: ['Марія'] }

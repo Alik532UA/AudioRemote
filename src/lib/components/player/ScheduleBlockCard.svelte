@@ -5,9 +5,9 @@
   Містить вибір днів тижня та список точок часу з полем додавання.
 -->
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { IconClose, IconPlus, IconTrash } from '$lib/config/icons';
-	import { parseTimes, type ScheduleBlock } from '$lib/triggers/schedule';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { IconClose, IconPlus, IconTrash } from '#lib/config/icons.ts';
+	import { parseTimes, type ScheduleBlock } from '#lib/triggers/schedule.ts';
 
 	interface Props {
 		block: ScheduleBlock;

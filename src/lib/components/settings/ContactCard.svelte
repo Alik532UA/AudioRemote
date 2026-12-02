@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 
 	/**
 	 * ЯК ЗІ МНОЮ ЗВʼЯЗАТИСЯ — і навіщо це в застосунку для залу.
@@ -28,15 +28,30 @@
 	 * перелік, який розійдеться з першим.
 	 */
 	const CONTACTS = [
-		{ name: 'Telegram', url: 'https://t.me/alik532', icon: 'message_telegram_512.svg' },
-		{ name: 'Viber', url: 'viber://chat?number=%2B380937251208', icon: 'message_viber_512.svg' },
-		{ name: 'WhatsApp', url: 'https://wa.me/380937251208', icon: 'message_whatsapp_512.svg' },
+		{
+			name: 'Telegram',
+			url: 'https://t.me/alik532',
+			icon: 'message_telegram_512.svg'
+		},
+
+		{
+			name: 'Viber',
+			url: 'viber://chat?number=%2B380937251208',
+			icon: 'message_viber_512.svg'
+		},
+
+		{
+			name: 'WhatsApp',
+			url: 'https://wa.me/380937251208',
+			icon: 'message_whatsapp_512.svg'
+		},
+
 		{
 			name: 'LinkedIn',
 			url: 'https://linkedin.com/in/alik-qa-engineer',
 			icon: 'message_linkedin_512.svg'
 		}
-	];
+	] as const;
 </script>
 
 <section class="card stack" data-testid="contact-section">
@@ -70,7 +85,8 @@
 					зʼявляться аж тоді, коли до них домотають. Заощадити тут нема на
 					чому, а порожні квадрати до прокрутки видно одразу.
 				-->
-				<img src={asset(`/social/${contact.icon}`)} alt="" width="28" height="28" />
+
+				<img src={asset(`social/${contact.icon}`)} alt="" width="28" height="28" />
 			</a>
 		{/each}
 	</div>

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { logService, type LogLevel } from '$lib/services/logService.svelte';
+	import { focusTrap } from '#lib/utils/focusTrap.ts';
+	import { logService, type LogLevel } from '#lib/services/logService.svelte.ts';
 	import {
 		IconBug,
 		IconCheck,
@@ -9,7 +9,7 @@
 		IconInfo,
 		IconTrash,
 		IconWarning
-	} from '$lib/config/icons';
+	} from '#lib/config/icons.ts';
 	import { onDestroy } from 'svelte';
 
 	interface Props {

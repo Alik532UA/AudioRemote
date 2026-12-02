@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { IconWarning } from '$lib/config/icons';
+	import { IconWarning } from '#lib/config/icons.ts';
 
 	/**
 	 * ЕКРАН, НА ЯКОМУ НЕМАЄ ЩО НАТИСКАТИ, — ПЕРЕКРИТИЙ.

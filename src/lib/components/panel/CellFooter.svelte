@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { IconClose, IconTrash } from '$lib/config/icons';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { IconClose, IconTrash } from '#lib/config/icons.ts';
 
 	/**
 	 * ПІДВАЛ ДІАЛОГУ КОМІРКИ: дії збереження, виходу та порятунку від тісноти.

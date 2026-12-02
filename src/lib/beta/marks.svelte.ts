@@ -1,4 +1,4 @@
-import { readJson, writeJson } from '$lib/services/storage';
+import { readJson, writeJson } from '#lib/services/storage.ts';
 import { ALL_CHECKS, BETA_TABS, type BetaTab } from './checks';
 import { trusted, VERSION, type Marks, type Vote } from './report';
 

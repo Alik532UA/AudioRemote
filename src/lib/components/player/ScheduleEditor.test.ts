@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import ScheduleEditor from './ScheduleEditor.svelte';
-import { emptyBlock, type ScheduleBlock } from '$lib/triggers/schedule';
+import { emptyBlock, type ScheduleBlock } from '#lib/triggers/schedule.ts';
 
 let app: ReturnType<typeof mount> | null = null;
 

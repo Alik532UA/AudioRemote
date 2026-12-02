@@ -1,4 +1,4 @@
-import type { SavedBoard } from '$lib/board/myBoards';
+import type { SavedBoard } from '#lib/board/myBoards.ts';
 
 /**
  * ЩО РОБИТИ, КОЛИ ЗАСТОСУНОК ВІДКРИВАЮТЬ.

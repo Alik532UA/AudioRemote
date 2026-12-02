@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { IconCheck, IconLater, IconTrash, IconWarning } from '$lib/config/icons';
-	import { plural, t } from '$lib/i18n/i18n.svelte';
-	import { confirmed } from '$lib/services/confirmed.svelte';
+	import { IconCheck, IconLater, IconTrash, IconWarning } from '#lib/config/icons.ts';
+	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import { confirmed } from '#lib/services/confirmed.svelte.ts';
 	import {
 		emptyTrigger,
 		MAX_INTERVAL_SEC,
@@ -11,13 +11,13 @@
 		TRIGGER_TESTS,
 		type TrackTrigger,
 		type TriggerTest
-	} from '$lib/triggers/trigger';
-	import { describeNextDue } from '$lib/triggers/schedule';
-	import { FAULT_TEXT, triggerWatcher } from '$lib/triggers/watcher.svelte';
-	import type { BoardEditor } from '$lib/board/editor';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import NumberStepper from '$lib/components/ui/NumberStepper.svelte';
-	import Picker from '$lib/components/ui/Picker.svelte';
+	} from '#lib/triggers/trigger.ts';
+	import { describeNextDue } from '#lib/triggers/schedule.ts';
+	import { FAULT_TEXT, triggerWatcher } from '#lib/triggers/watcher.svelte.ts';
+	import type { BoardEditor } from '#lib/board/editor.ts';
+	import Switch from '#lib/components/ui/Switch.svelte';
+	import NumberStepper from '#lib/components/ui/NumberStepper.svelte';
+	import Picker from '#lib/components/ui/Picker.svelte';
 	import ScheduleEditor from './ScheduleEditor.svelte';
 	import ApiScheduleSection from './ApiScheduleSection.svelte';
 

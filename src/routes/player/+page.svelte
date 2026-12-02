@@ -16,47 +16,47 @@
 		IconUp,
 		IconVolume,
 		IconWarning
-	} from '$lib/config/icons';
-	import { t, type TranslationKey } from '$lib/i18n/i18n.svelte';
-	import { boardSession } from '$lib/board/session.svelte';
-	import { rememberBoard } from '$lib/board/myBoards';
-	import { describeError } from '$lib/net/describeError';
-	import Failure from '$lib/components/ui/Failure.svelte';
-	import { PlayerController } from '$lib/player/controller.svelte';
-	import { colorOf } from '$lib/config/trackColors';
-	import { folderOf, titleLines } from '$lib/audio/source';
-	import HiddenDialog from '$lib/components/player/HiddenDialog.svelte';
-	import LeaveDialog from '$lib/components/player/LeaveDialog.svelte';
-	import RemoteDialog from '$lib/components/player/RemoteDialog.svelte';
-	import FolderHintDialog from '$lib/components/player/FolderHintDialog.svelte';
-	import BoardNotices from '$lib/components/player/BoardNotices.svelte';
-	import BoardHead from '$lib/components/player/BoardHead.svelte';
-	import DeckLog from '$lib/components/player/DeckLog.svelte';
-	import DeckQueuedNotice from '$lib/components/player/DeckQueuedNotice.svelte';
-	import TrackTriggerMark from '$lib/components/player/TrackTriggerMark.svelte';
-	import FolderBar from '$lib/components/player/FolderBar.svelte';
-	import PlaybackPolicy from '$lib/components/player/PlaybackPolicy.svelte';
-	import ArmDialog from '$lib/components/player/ArmDialog.svelte';
-	import Equalizer from '$lib/components/ui/Equalizer.svelte';
-	import { releaseAfterTap } from '$lib/services/focus';
-	import HotkeyTips from '$lib/components/ui/HotkeyTips.svelte';
-	import { boardPanel } from '$lib/services/boardPanel.svelte';
-	import { narrow } from '$lib/services/narrow.svelte';
-	import { settings } from '$lib/settings/settings.svelte';
-	import { runningInTauri } from '$lib/audio/tauriSource';
+	} from '#lib/config/icons.ts';
+	import { t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
+	import { boardSession } from '#lib/board/session.svelte.ts';
+	import { rememberBoard } from '#lib/board/myBoards.ts';
+	import { describeError } from '#lib/net/describeError.ts';
+	import Failure from '#lib/components/ui/Failure.svelte';
+	import { PlayerController } from '#lib/player/controller.svelte.ts';
+	import { colorOf } from '#lib/config/trackColors.ts';
+	import { folderOf, titleLines } from '#lib/audio/source.ts';
+	import HiddenDialog from '#lib/components/player/HiddenDialog.svelte';
+	import LeaveDialog from '#lib/components/player/LeaveDialog.svelte';
+	import RemoteDialog from '#lib/components/player/RemoteDialog.svelte';
+	import FolderHintDialog from '#lib/components/player/FolderHintDialog.svelte';
+	import BoardNotices from '#lib/components/player/BoardNotices.svelte';
+	import BoardHead from '#lib/components/player/BoardHead.svelte';
+	import DeckLog from '#lib/components/player/DeckLog.svelte';
+	import DeckQueuedNotice from '#lib/components/player/DeckQueuedNotice.svelte';
+	import TrackTriggerMark from '#lib/components/player/TrackTriggerMark.svelte';
+	import FolderBar from '#lib/components/player/FolderBar.svelte';
+	import PlaybackPolicy from '#lib/components/player/PlaybackPolicy.svelte';
+	import ArmDialog from '#lib/components/player/ArmDialog.svelte';
+	import Equalizer from '#lib/components/ui/Equalizer.svelte';
+	import { releaseAfterTap } from '#lib/services/focus.ts';
+	import HotkeyTips from '#lib/components/ui/HotkeyTips.svelte';
+	import { boardPanel } from '#lib/services/boardPanel.svelte.ts';
+	import { narrow } from '#lib/services/narrow.svelte.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import { runningInTauri } from '#lib/audio/tauriSource.ts';
 
 	let controller = $state<PlayerController | null>(null);
 	let fatal = $state<TranslationKey | null>(null);
 	/** Для якого треку відкрите вікно налаштувань. `null` — для жодного. */
 	let openFor = $state<string | null>(null);
 	let TrackDialogComponent = $state<
-		typeof import('$lib/components/player/TrackDialog.svelte').default | null
+		typeof import('#lib/components/player/TrackDialog.svelte').default | null
 	>(null);
 	let hiddenOpen = $state(false);
 
 	$effect(() => {
 		if (openFor && !TrackDialogComponent) {
-			void import('$lib/components/player/TrackDialog.svelte').then((module) => {
+			void import('#lib/components/player/TrackDialog.svelte').then((module) => {
 				TrackDialogComponent = module.default;
 			});
 		}
@@ -87,11 +87,11 @@
 		leaveConfirmed = true;
 		const target = leaveTo;
 		leaveTo = null;
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		if (target) void goto(target);
 	}
 
 	beforeNavigate((navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
 		if (leaveConfirmed || runningInTauri()) return;
 		if (controller?.sourceStatus !== 'ready') return;
 		// Закриття вкладки сюди не входить: своє вікно там показати неможливо, а
@@ -179,7 +179,7 @@
 		if (!board) {
 			// У МЕНЮ, а не в корінь: корінь — стрілочник, і за налаштуванням
 			// «відкривати приймач» він відправив би сюди знову, по колу.
-			void goto(resolve('/menu'));
+			void goto(resolve('menu'));
 			return;
 		}
 

@@ -13,7 +13,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { asBrowserSees } from '../svelte.config.js';
+import { asBrowserSees } from '../vite.config.ts';
 
 const BUILD = 'build';
 const base = process.env.BASE_PATH ?? '/AudioRemote';

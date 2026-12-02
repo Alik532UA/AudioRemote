@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { IconFolder, IconRefresh } from '$lib/config/icons';
-	import { plural, t } from '$lib/i18n/i18n.svelte';
-	import type { PlayerController } from '$lib/player/controller.svelte';
+	import { IconFolder, IconRefresh } from '#lib/config/icons.ts';
+	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import type { PlayerController } from '#lib/player/controller.svelte.ts';
 
 	/**
 	 * ШАПКА СПИСКУ: яка папка, скільки в ній треків і дві дії над нею.

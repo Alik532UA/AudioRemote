@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import PanelGrid from './PanelGrid.svelte';
-import { starterPanel } from '$lib/panel/starter';
-import { controlOf } from '$lib/panel/layout';
+import { starterPanel } from '#lib/panel/starter.ts';
+import { controlOf } from '#lib/panel/layout.ts';
 import { readFileSync } from 'node:fs';
 
 class ResizeObserverMock {

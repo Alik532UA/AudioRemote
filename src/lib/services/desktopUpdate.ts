@@ -1,4 +1,4 @@
-import { runningInTauri } from '$lib/audio/tauriSource';
+import { runningInTauri } from '#lib/audio/tauriSource.ts';
 
 /**
  * ОНОВЛЕННЯ ВСТАНОВЛЕНОЇ ОБОЛОНКИ — і чому воно тут окреме від оновлення

@@ -1,4 +1,4 @@
-import { boardPath } from '$lib/board/boardPath';
+import { boardPath } from '#lib/board/boardPath.ts';
 import { connect } from './firebase';
 import { type Panel, type PanelState, type PanelVerdict, type VerdictKind } from './panelTypes';
 

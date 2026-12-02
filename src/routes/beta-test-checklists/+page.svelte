@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { IconCheck, IconClose, IconCopy } from '$lib/config/icons';
-	import { i18n } from '$lib/i18n/i18n.svelte';
-	import { themeState } from '$lib/services/theme.svelte';
-	import { BETA_TABS, LEVELS, tidOf, type BetaTab, type Coverage } from '$lib/beta/checks';
-	import { betaMarks, byLevel, reportText, VERSION } from '$lib/beta/marks.svelte';
-	import BetaCheckRow from '$lib/components/beta/BetaCheckRow.svelte';
+	import { IconCheck, IconClose, IconCopy } from '#lib/config/icons.ts';
+	import { i18n } from '#lib/i18n/i18n.svelte.ts';
+	import { themeState } from '#lib/services/theme.svelte.ts';
+	import { BETA_TABS, LEVELS, tidOf, type BetaTab, type Coverage } from '#lib/beta/checks.ts';
+	import { betaMarks, byLevel, reportText, VERSION } from '#lib/beta/marks.svelte.ts';
+	import BetaCheckRow from '#lib/components/beta/BetaCheckRow.svelte';
 
 	/**
 	 * СТОРІНКА ЧЕКЛИСТА БЕТА-ТЕСТУ (BETA-CHECKLIST-v9 § 8).
@@ -162,7 +162,8 @@
 				>{say('Зроблено', 'Done')}: {betaMarks.done}/{betaMarks.total}</span
 			>
 			<span class="mono" data-testid="beta-version-text">{VERSION}</span>
-			<a class="beta__link" href={resolve('/menu')} data-testid="beta-home-link"
+
+			<a class="beta__link" href={resolve('menu')} data-testid="beta-home-link"
 				>{say('На головну', 'Home')}</a
 			>
 		</p>

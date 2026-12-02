@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { panelLog, formatNotice } from './panelLog.svelte';
-import type { PanelNotice } from '$lib/panel/apply';
+import type { PanelNotice } from '#lib/panel/apply.ts';
 
 describe('panelLog — журнал табла та остання дія для шапки', () => {
 	beforeEach(() => {

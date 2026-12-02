@@ -1,4 +1,4 @@
-import type { BoardInfo } from '$lib/net/boardTypes';
+import type { BoardInfo } from '#lib/net/boardTypes.ts';
 
 /**
  * СКІЛЬКИ ЖИВЕ ДОШКА, і хто її зрештою прибирає.

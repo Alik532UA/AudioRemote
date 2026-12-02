@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import VerdictToast from './VerdictToast.svelte';
-import type { PanelVerdict } from '$lib/net/panelTypes';
+import type { PanelVerdict } from '#lib/net/panelTypes.ts';
 
 /**
  * ПЕРША КОМПОНЕНТНА ПЕРЕВІРКА В ПРОЄКТІ — і ось чому саме тут.

@@ -1,4 +1,4 @@
-import type { PanelCommandType, PanelState } from '$lib/net/panelTypes';
+import type { PanelCommandType, PanelState } from '#lib/net/panelTypes.ts';
 
 /**
  * НАТИСКАННЯ У ВИГЛЯДІ, ЯКИЙ ЇДЕ В БАЗУ — щоб його побачили ВСІ.

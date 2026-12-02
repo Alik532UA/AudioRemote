@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { InsecureContextError } from '$lib/board/boardPath';
+import { InsecureContextError } from '#lib/board/boardPath.ts';
 import { BoardLookupTimeout } from './board';
 import { ConfigMissingError, ConnectionDownError } from './firebase';
 import { describeError, FIX_COMMAND } from './describeError';

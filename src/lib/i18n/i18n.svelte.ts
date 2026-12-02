@@ -1,4 +1,4 @@
-import { readItem, writeItem } from '$lib/services/storage';
+import { readItem, writeItem } from '#lib/services/storage.ts';
 import { uk, type TranslationKey } from './uk';
 
 export const LOCALES = ['uk', 'en'] as const;

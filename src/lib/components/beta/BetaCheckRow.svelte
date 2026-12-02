@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { tidOf, type BetaCheck } from '$lib/beta/checks';
-	import { betaMarks, type Vote } from '$lib/beta/marks.svelte';
+	import { tidOf, type BetaCheck } from '#lib/beta/checks.ts';
+	import { betaMarks, type Vote } from '#lib/beta/marks.svelte.ts';
 
 	interface Props {
 		check: BetaCheck;

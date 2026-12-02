@@ -3,17 +3,17 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { t, type TranslationKey } from '$lib/i18n/i18n.svelte';
-	import { deriveBoardKey, EmptySecretError, isBoardKey } from '$lib/board/boardPath';
-	import { normalizeBoardId } from '$lib/board/secret';
-	import { kindFromSearch, kindOf, listBoards, rememberBoard } from '$lib/board/myBoards';
-	import { boardSession } from '$lib/board/session.svelte';
-	import { settings } from '$lib/settings/settings.svelte';
-	import { boardExists } from '$lib/net/board';
-	import { describeError } from '$lib/net/describeError';
-	import Failure from '$lib/components/ui/Failure.svelte';
-	import PasswordField from '$lib/components/ui/PasswordField.svelte';
-	import Equalizer from '$lib/components/ui/Equalizer.svelte';
+	import { t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
+	import { deriveBoardKey, EmptySecretError, isBoardKey } from '#lib/board/boardPath.ts';
+	import { normalizeBoardId } from '#lib/board/secret.ts';
+	import { kindFromSearch, kindOf, listBoards, rememberBoard } from '#lib/board/myBoards.ts';
+	import { boardSession } from '#lib/board/session.svelte.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import { boardExists } from '#lib/net/board.ts';
+	import { describeError } from '#lib/net/describeError.ts';
+	import Failure from '#lib/components/ui/Failure.svelte';
+	import PasswordField from '#lib/components/ui/PasswordField.svelte';
+	import Equalizer from '#lib/components/ui/Equalizer.svelte';
 
 	/** Вид дошки приходить адресою — форма підключення одна на обидва. */
 	const kind = $derived(kindFromSearch(page.url.search));

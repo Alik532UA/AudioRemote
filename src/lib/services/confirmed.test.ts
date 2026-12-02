@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
-import CopyButton from '$lib/components/ui/CopyButton.svelte';
+import CopyButton from '#lib/components/ui/CopyButton.svelte';
 import { CONFIRMED_MS } from './confirmed.svelte';
 
 /**

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { starterPanel } from './starter';
 import { fits, sizeOf } from './layout';
-import { PANEL_COLS, PANEL_ROWS } from '$lib/net/panelTypes';
+import { PANEL_COLS, PANEL_ROWS } from '#lib/net/panelTypes.ts';
 
 /**
  * ТИПОВА ПАНЕЛЬ МУСИТЬ ВМІЩАТИСЯ В ДОШКУ, НА ЯКУ ЇЇ КЛАДУТЬ.

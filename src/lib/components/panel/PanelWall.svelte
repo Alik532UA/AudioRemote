@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import type { Panel, PanelCommandType } from '$lib/net/panelTypes';
-	import type { Seat } from '$lib/services/roster';
-	import type { SpotlightView } from '$lib/panel/spotlight';
-	import { readItem, writeItem } from '$lib/services/storage';
-	import Switch from '$lib/components/ui/Switch.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import type { Panel, PanelCommandType } from '#lib/net/panelTypes.ts';
+	import type { Seat } from '#lib/services/roster.ts';
+	import type { SpotlightView } from '#lib/panel/spotlight.ts';
+	import { readItem, writeItem } from '#lib/services/storage.ts';
+	import Switch from '#lib/components/ui/Switch.svelte';
 	import PanelMirror from './PanelMirror.svelte';
 
 	/**

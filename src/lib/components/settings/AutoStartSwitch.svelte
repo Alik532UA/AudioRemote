@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import { runningInTauri } from '$lib/audio/tauriSource';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import Switch from '#lib/components/ui/Switch.svelte';
+	import { runningInTauri } from '#lib/audio/tauriSource.ts';
 
 	/**
 	 * ЗАПУСКАТИСЯ РАЗОМ ІЗ СИСТЕМОЮ — лише у застосунку на компʼютері.

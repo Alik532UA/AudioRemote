@@ -59,7 +59,7 @@
 {#if USE_FILE}
 	<img
 		class="mark"
-		src={asset('/favicon.png')}
+		src={asset('favicon.png')}
 		width={size}
 		height={size}
 		alt=""
@@ -81,21 +81,23 @@
 		займає y від 11 до 53 — по одинадцять одиниць полів згори й знизу, щоб
 		знак стояв у центрі кнопки, а не сповзав у її низ.
 	-->
+
 		<g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" opacity="0.5">
-			<path d="M19.9 25 A 14 14 0 0 1 44.1 25" />
-			<path d="M13.8 21.5 A 21 21 0 0 1 50.2 21.5" />
+			<path d="M19.9 25 A 14 14 0 0 1 44.1 25"></path>
+			<path d="M13.8 21.5 A 21 21 0 0 1 50.2 21.5"></path>
 		</g>
 
 		<!-- Повзунки: три доріжки й кульки на різній висоті. -->
+
 		<g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
-			<path d="M20 30 L20 53" />
-			<path d="M32 30 L32 53" />
-			<path d="M44 30 L44 53" />
+			<path d="M20 30 L20 53"></path>
+			<path d="M32 30 L32 53"></path>
+			<path d="M44 30 L44 53"></path>
 		</g>
 		<g fill="currentColor">
-			<circle cx="20" cy="46" r="4.6" />
-			<circle cx="32" cy="37" r="4.6" />
-			<circle cx="44" cy="41" r="4.6" />
+			<circle cx="20" cy="46" r="4.6"></circle>
+			<circle cx="32" cy="37" r="4.6"></circle>
+			<circle cx="44" cy="41" r="4.6"></circle>
 		</g>
 	</svg>
 {/if}

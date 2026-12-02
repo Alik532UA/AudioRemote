@@ -2,29 +2,29 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { base, resolve } from '$app/paths';
-	import '$lib/css/base/tokens.css';
-	import '$lib/css/base/base.css';
-	import { screenView } from '$lib/services/screenView.svelte';
-	import { settings } from '$lib/settings/settings.svelte';
-	import { themeState } from '$lib/services/theme.svelte';
-	import { attentionState } from '$lib/services/attention.svelte';
-	import { i18n, t } from '$lib/i18n/i18n.svelte';
-	import ThemeToggle from '$lib/components/ui/ThemeToggle.svelte';
-	import AppMark from '$lib/components/ui/AppMark.svelte';
-	import ReloadPrompt from '$lib/components/ui/ReloadPrompt.svelte';
-	import DesktopUpdatePrompt from '$lib/components/ui/DesktopUpdatePrompt.svelte';
-	import { IconBack, IconMenu, IconSettings } from '$lib/config/icons';
-	import { mark, rotate } from '$lib/services/breadcrumbs';
-	import { logCrashes } from '$lib/services/crashLog';
-	import { purgeLegacyHandles } from '$lib/audio/localSource';
-	import BoardSheet from '$lib/components/ui/BoardSheet.svelte';
-	import CrashNotice from '$lib/components/ui/CrashNotice.svelte';
-	import SettingsDialog from '$lib/components/settings/SettingsDialog.svelte';
-	import { boardPanel } from '$lib/services/boardPanel.svelte';
-	import { narrow } from '$lib/services/narrow.svelte';
-	import { panelLog } from '$lib/services/panelLog.svelte';
-	import ServiceBadge from '$lib/components/ui/ServiceBadge.svelte';
+	import { resolve } from '$app/paths';
+	import '#lib/css/base/tokens.css';
+	import '#lib/css/base/base.css';
+	import { screenView } from '#lib/services/screenView.svelte.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import { themeState } from '#lib/services/theme.svelte.ts';
+	import { attentionState } from '#lib/services/attention.svelte.ts';
+	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import ThemeToggle from '#lib/components/ui/ThemeToggle.svelte';
+	import AppMark from '#lib/components/ui/AppMark.svelte';
+	import ReloadPrompt from '#lib/components/ui/ReloadPrompt.svelte';
+	import DesktopUpdatePrompt from '#lib/components/ui/DesktopUpdatePrompt.svelte';
+	import { IconBack, IconMenu, IconSettings } from '#lib/config/icons.ts';
+	import { mark, rotate } from '#lib/services/breadcrumbs.ts';
+	import { logCrashes } from '#lib/services/crashLog.ts';
+	import { purgeLegacyHandles } from '#lib/audio/localSource.ts';
+	import BoardSheet from '#lib/components/ui/BoardSheet.svelte';
+	import CrashNotice from '#lib/components/ui/CrashNotice.svelte';
+	import SettingsDialog from '#lib/components/settings/SettingsDialog.svelte';
+	import { boardPanel } from '#lib/services/boardPanel.svelte.ts';
+	import { narrow } from '#lib/services/narrow.svelte.ts';
+	import { panelLog } from '#lib/services/panelLog.svelte.ts';
+	import ServiceBadge from '#lib/components/ui/ServiceBadge.svelte';
 
 	let { children } = $props();
 
@@ -48,7 +48,7 @@
 	 * «назад» там була б обіцянкою нікуди. Меню — справжній початок, і
 	 * повертатися з нього нема куди.
 	 */
-	const root = base.replace(/\/$/, '');
+	const root = resolve('').replace(/\/$/, '');
 	/** Шлях без кінцевої скісної: `/menu` і `/menu/` — те саме місце. */
 	const bare = (path: string | undefined): string => (path ?? '').replace(/\/$/, '');
 	const atHome = $derived([root, `${root}/menu`].includes(bare(page.url.pathname)));
@@ -87,6 +87,8 @@
 	let depth = $state(0);
 
 	afterNavigate((navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
+
 		if (navigation.type === 'enter') {
 			// Нове завантаження документа — історія застосунку починається заново.
 			depth = 0;
@@ -250,7 +252,8 @@
 				Знак веде в МЕНЮ, а не в корінь. Корінь — стрілочник: він поніс би
 				назад на ту саму сторінку, з якої людина щойно натиснула знак.
 			-->
-			<a class="shell__mark" href={resolve('/menu')} title={t('app.name')} data-testid="brand">
+
+			<a class="shell__mark" href={resolve('menu')} title={t('app.name')} data-testid="brand">
 				<AppMark size={26} />
 				<span class="visually-hidden">{t('app.name')}</span>
 			</a>
@@ -305,7 +308,7 @@
 				{:else if onSettingsPage}
 					<a
 						class="shell__settings"
-						href={resolve('/settings')}
+						href={resolve('settings')}
 						title={t('settings.open')}
 						aria-label={t('settings.open')}
 						data-testid="go-settings"

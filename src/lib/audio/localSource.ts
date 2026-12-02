@@ -8,7 +8,7 @@ import {
 	type SourceStatus,
 	type SourceTrack
 } from './source';
-import { mark } from '$lib/services/breadcrumbs';
+import { mark } from '#lib/services/breadcrumbs.ts';
 import { emptyConfig, readConfig, writeConfig, type BoardConfig } from './boardConfig';
 
 /**

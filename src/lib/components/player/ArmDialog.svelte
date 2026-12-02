@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { IconClose, IconPower } from '$lib/config/icons';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { IconClose, IconPower } from '#lib/config/icons.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 
 	interface Props {
 		/** Спробувати озброїтися. `false` — браузер відмовив, вікно лишається. */

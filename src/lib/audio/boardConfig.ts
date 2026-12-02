@@ -1,13 +1,13 @@
-import { isColorSlug } from '$lib/config/trackColors';
-import { KEY_CODE } from '$lib/hotkeys/hotkeys';
-import { mark } from '$lib/services/breadcrumbs';
+import { isColorSlug } from '#lib/config/trackColors.ts';
+import { KEY_CODE } from '#lib/hotkeys/hotkeys.ts';
+import { mark } from '#lib/services/breadcrumbs.ts';
 import {
 	TRIGGER_TESTS,
 	type TrackTrigger,
 	type TriggerTest,
 	type WeekSchedule
-} from '$lib/triggers/trigger';
-import { normalizeTime, type ScheduleBlock } from '$lib/triggers/schedule';
+} from '#lib/triggers/trigger.ts';
+import { normalizeTime, type ScheduleBlock } from '#lib/triggers/schedule.ts';
 
 /**
  * НАЛАШТУВАННЯ ДОШКИ ЖИВУТЬ У ФАЙЛІ ПОРУЧ ІЗ МУЗИКОЮ.

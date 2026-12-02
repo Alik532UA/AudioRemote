@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import TrackTriggerMark from './TrackTriggerMark.svelte';
-import type { TrackTrigger } from '$lib/triggers/trigger';
+import type { TrackTrigger } from '#lib/triggers/trigger.ts';
 
 let app: ReturnType<typeof mount> | null = null;
 

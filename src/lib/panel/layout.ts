@@ -7,7 +7,7 @@ import {
 	type Panel,
 	type PanelCell,
 	type PanelCommandType
-} from '$lib/net/panelTypes';
+} from '#lib/net/panelTypes.ts';
 
 export type { Grid };
 

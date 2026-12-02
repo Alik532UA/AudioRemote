@@ -1,6 +1,6 @@
-import { emptyConfig, type BoardConfig, type PlayPolicy } from '$lib/audio/boardConfig';
-import type { SourceTrack } from '$lib/audio/source';
-import type { BoardTrack } from '$lib/board/editor';
+import { emptyConfig, type BoardConfig, type PlayPolicy } from '#lib/audio/boardConfig.ts';
+import type { SourceTrack } from '#lib/audio/source.ts';
+import type { BoardTrack } from '#lib/board/editor.ts';
 
 /**
  * ФАЙЛ У ТЕЦІ ↔ СПИСОК НА ЕКРАНІ — переклад в обидва боки, однією парою функцій.

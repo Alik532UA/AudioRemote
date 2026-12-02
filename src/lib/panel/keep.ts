@@ -1,5 +1,5 @@
-import { isColorSlug } from '$lib/config/trackColors';
-import { readJson, writeJson } from '$lib/services/storage';
+import { isColorSlug } from '#lib/config/trackColors.ts';
+import { readJson, writeJson } from '#lib/services/storage.ts';
 import {
 	MAX_BUTTONS,
 	MAX_CAPTION,
@@ -16,7 +16,7 @@ import {
 	type Panel,
 	type PanelButton,
 	type PanelCell
-} from '$lib/net/panelTypes';
+} from '#lib/net/panelTypes.ts';
 
 /**
  * ПАНЕЛЬ ПЕРЕЖИВАЄ ВСЕ — перезавантаження, порожню базу, переїзд у інший зал.

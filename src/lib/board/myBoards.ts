@@ -1,4 +1,4 @@
-import { readJson, writeJson } from '$lib/services/storage';
+import { readJson, writeJson } from '#lib/services/storage.ts';
 
 export type BoardRole = 'player' | 'remote';
 

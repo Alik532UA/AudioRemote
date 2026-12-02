@@ -2,13 +2,13 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { kindOf, listBoards, type SavedBoard } from '$lib/board/myBoards';
-	import { openBoard } from '$lib/board/openBoard';
-	import { boardSession, toActive } from '$lib/board/session.svelte';
-	import { settings } from '$lib/settings/settings.svelte';
-	import { decideStart, startNotice, type StartDecision } from '$lib/settings/startPage.svelte';
-	import { mark } from '$lib/services/breadcrumbs';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { kindOf, listBoards, type SavedBoard } from '#lib/board/myBoards.ts';
+	import { openBoard } from '#lib/board/openBoard.ts';
+	import { boardSession, toActive } from '#lib/board/session.svelte.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import { decideStart, startNotice, type StartDecision } from '#lib/settings/startPage.svelte.ts';
+	import { mark } from '#lib/services/breadcrumbs.ts';
 
 	/**
 	 * КОРІНЬ — СТРІЛОЧНИК, А НЕ СТОРІНКА.

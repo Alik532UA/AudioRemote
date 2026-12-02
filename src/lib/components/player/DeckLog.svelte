@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import type { BoardTrack } from '$lib/board/editor';
-	import { deckLog, type DeckNote } from '$lib/services/deckLog.svelte';
-	import LogWho from '$lib/components/ui/LogWho.svelte';
-	import { IconBroom, IconDown, IconUp } from '$lib/config/icons';
-	import { colorOf } from '$lib/config/trackColors';
-	import { readItem, writeItem } from '$lib/services/storage';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import type { BoardTrack } from '#lib/board/editor.ts';
+	import { deckLog, type DeckNote } from '#lib/services/deckLog.svelte.ts';
+	import LogWho from '#lib/components/ui/LogWho.svelte';
+	import { IconBroom, IconDown, IconUp } from '#lib/config/icons.ts';
+	import { colorOf } from '#lib/config/trackColors.ts';
+	import { readItem, writeItem } from '#lib/services/storage.ts';
 
 	/**
 	 * ОСТАННІ ДІЇ АУДІОДОШКИ — те саме, що давно є в інфодошки.

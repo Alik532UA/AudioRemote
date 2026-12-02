@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { isOwnCacheName } from '$lib/services/ownScope';
+import { isOwnCacheName } from '#lib/services/ownScope.ts';
 
 /**
  * МЕЖА «СВОЄ / ЧУЖЕ» НА СПІЛЬНОМУ ORIGIN — і чому перевірок тут ДВІ, а не одна.

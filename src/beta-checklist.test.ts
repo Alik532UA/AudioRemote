@@ -10,8 +10,8 @@ import {
 	LEVELS,
 	tidOf,
 	type BetaCheck
-} from '$lib/beta/checks';
-import { builtinFor } from '$lib/hotkeys/hotkeys';
+} from '#lib/beta/checks.ts';
+import { builtinFor } from '#lib/hotkeys/hotkeys.ts';
 
 /**
  * ЧЕКЛИСТ, ЯКИЙ НЕ ВМІЄ ЗБРЕХАТИ (BETA-CHECKLIST-v9 § 5).

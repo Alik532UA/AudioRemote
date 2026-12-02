@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { colorOf } from '$lib/config/trackColors';
-	import { MAX_BUTTONS, MAX_LABEL } from '$lib/net/panelTypes';
-	import { IconEye, IconEyeOff, IconTrash } from '$lib/config/icons';
-	import ColorPalette from '$lib/components/ui/ColorPalette.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { colorOf } from '#lib/config/trackColors.ts';
+	import { MAX_BUTTONS, MAX_LABEL } from '#lib/net/panelTypes.ts';
+	import { IconEye, IconEyeOff, IconTrash } from '#lib/config/icons.ts';
+	import ColorPalette from '#lib/components/ui/ColorPalette.svelte';
 
 	/**
 	 * ПІДПИСИ Й КОЛЬОРИ КНОПОК — окремим файлом, а не ще одним полем у вікні.

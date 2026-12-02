@@ -1,7 +1,7 @@
 <script lang="ts">
 	import CopyButton from './CopyButton.svelte';
-	import { FIX_COMMAND } from '$lib/net/describeError';
-	import { t, type TranslationKey } from '$lib/i18n/i18n.svelte';
+	import { FIX_COMMAND } from '#lib/net/describeError.ts';
+	import { t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
 
 	/**
 	 * ВІДМОВА, ЯКА КАЖЕ, ЩО РОБИТИ — І ДАЄ ЦЕ ЗРОБИТИ.

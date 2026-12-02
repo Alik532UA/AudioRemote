@@ -1,5 +1,5 @@
-import { InsecureContextError } from '$lib/board/boardPath';
-import type { TranslationKey } from '$lib/i18n/i18n.svelte';
+import { InsecureContextError } from '#lib/board/boardPath.ts';
+import type { TranslationKey } from '#lib/i18n/i18n.svelte.ts';
 import { BoardLookupTimeout } from './board';
 import { ConfigMissingError, ConnectionDownError } from './firebase';
 

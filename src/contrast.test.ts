@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { TRACK_COLORS } from '$lib/config/trackColors';
+import { TRACK_COLORS } from '#lib/config/trackColors.ts';
 
 /**
  * КОНТРАСТ РАХУЄТЬСЯ ПО ВСІХ КОМБІНАЦІЯХ ТЕМА × ПОВЕРХНЯ

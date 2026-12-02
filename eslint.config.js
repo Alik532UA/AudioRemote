@@ -2,7 +2,6 @@ import js from '@eslint/js';
 import ts from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
-import svelteConfig from './svelte.config.js';
 
 export default ts.config(
 	{
@@ -70,7 +69,7 @@ export default ts.config(
 				 * справи не причетний. Файли тут дрібні, і платня — частки секунди.
 				 */
 				projectService: {
-					allowDefaultProject: ['eslint.config.js', 'playwright.config.ts', 'scripts/*.mjs'],
+					allowDefaultProject: ['eslint.config.js', 'scripts/*.mjs'],
 					maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 20
 				},
 				extraFileExtensions: ['.svelte']
@@ -123,7 +122,7 @@ export default ts.config(
 	{
 		files: ['**/*.svelte', '**/*.svelte.ts'],
 		languageOptions: {
-			parserOptions: { parser: ts.parser, svelteConfig }
+			parserOptions: { parser: ts.parser }
 		}
 	},
 	{

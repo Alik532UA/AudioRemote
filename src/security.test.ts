@@ -32,7 +32,7 @@ const withoutComments = (source: string) =>
 		.replace(/(^|[^:])\/\/.*$/gm, '$1');
 
 const appHtml = read('src/app.html');
-const svelteConfig = read('svelte.config.js');
+const svelteConfig = read('vite.config.ts');
 
 describe('безпека — джерела', () => {
 	it('перевірка жива: джерела знайдено', () => {

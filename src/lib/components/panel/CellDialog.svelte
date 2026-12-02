@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import NumberStepper from '$lib/components/ui/NumberStepper.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import NumberStepper from '#lib/components/ui/NumberStepper.svelte';
 	import {
 		MAX_BUTTONS,
 		MAX_CAPTION,
@@ -13,7 +13,7 @@
 		type CellKind,
 		type Panel,
 		type PanelCell
-	} from '$lib/net/panelTypes';
+	} from '#lib/net/panelTypes.ts';
 	import {
 		expansionFor,
 		fitInPlace,
@@ -24,12 +24,12 @@
 		turned,
 		type Grid,
 		type Shape
-	} from '$lib/panel/layout';
+	} from '#lib/panel/layout.ts';
 	import ButtonRows from './ButtonRows.svelte';
 	import CellLook, { type CellLookDraft } from './CellLook.svelte';
 	import CellShape from './CellShape.svelte';
 	import CellFooter from './CellFooter.svelte';
-	import Picker from '$lib/components/ui/Picker.svelte';
+	import Picker from '#lib/components/ui/Picker.svelte';
 
 	interface Props {
 		index: string;

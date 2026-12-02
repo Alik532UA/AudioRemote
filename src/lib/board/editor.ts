@@ -1,5 +1,5 @@
-import type { TrackVisibility } from '$lib/audio/boardConfig';
-import type { TrackTrigger } from '$lib/triggers/trigger';
+import type { TrackVisibility } from '#lib/audio/boardConfig.ts';
+import type { TrackTrigger } from '#lib/triggers/trigger.ts';
 
 /**
  * ХТО МОЖЕ МІНЯТИ ДОШКУ — і чому це інтерфейс, а не клас.

@@ -1,5 +1,5 @@
-import { mark } from '$lib/services/breadcrumbs';
-import type { TranslationKey } from '$lib/i18n/i18n.svelte';
+import { mark } from '#lib/services/breadcrumbs.ts';
+import type { TranslationKey } from '#lib/i18n/i18n.svelte.ts';
 import {
 	groupTriggers,
 	matches,

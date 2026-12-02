@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import config, { asBrowserSees } from '../svelte.config.js';
+import { asBrowserSees, kitCsp } from '../vite.config.ts';
 
 /**
  * ХЕШ ІНЛАЙН-СКРИПТА В CSP ЗБІГАЄТЬСЯ З ТИМ, ЩО ОБЧИСЛИТЬ БРАУЗЕР
@@ -39,11 +39,9 @@ function inlineScripts(): string[] {
 }
 
 /** Хеші зі зібраного конфігу — те, що справді поїде в політику. */
-const cspHashes: string[] = (
-	(config as { kit?: { csp?: { directives?: Record<string, string[]> } } }).kit?.csp?.directives?.[
-		'script-src'
-	] ?? []
-).filter((value) => typeof value === 'string' && value.startsWith('sha256-'));
+const cspHashes: string[] = (kitCsp.directives['script-src'] ?? []).filter(
+	(value) => typeof value === 'string' && value.startsWith('sha256-')
+);
 
 describe('CSP: хеш інлайн-скрипта (SECURITY-v9 § 6.3)', () => {
 	it('перевірка жива: інлайн-скрипт знайдено і в політиці є sha256', () => {

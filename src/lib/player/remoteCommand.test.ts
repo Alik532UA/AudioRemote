@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { executeRemote } from './remoteCommand';
-import type { AudioEngine } from '$lib/audio/engine.svelte';
-import type { BoardTrack } from '$lib/board/editor';
+import type { AudioEngine } from '#lib/audio/engine.svelte.ts';
+import type { BoardTrack } from '#lib/board/editor.ts';
 
 describe('executeRemote', () => {
 	const dummyTracks: BoardTrack[] = [

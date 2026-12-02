@@ -11,7 +11,7 @@ import {
 	sizeOf,
 	spanOf
 } from './layout';
-import type { Panel, PanelCell } from '$lib/net/panelTypes';
+import type { Panel, PanelCell } from '#lib/net/panelTypes.ts';
 
 /**
  * РОЗКЛАДКА — ЄДИНЕ МІСЦЕ, ДЕ ПАНЕЛЬ ПЕРЕТВОРЮЄТЬСЯ НА СІТКУ.

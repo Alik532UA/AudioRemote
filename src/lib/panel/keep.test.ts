@@ -10,7 +10,7 @@ import {
 	PANEL_COLS,
 	PANEL_ROWS,
 	type Panel
-} from '$lib/net/panelTypes';
+} from '#lib/net/panelTypes.ts';
 
 /**
  * ФАЙЛ ПАНЕЛІ — ЧУЖИЙ ВХІД, І ПЕРЕВІРЯЄТЬСЯ ЯК ЧУЖИЙ.

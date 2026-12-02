@@ -1,4 +1,4 @@
-import type { PlayPolicy } from '$lib/audio/boardConfig';
+import type { PlayPolicy } from '#lib/audio/boardConfig.ts';
 
 /**
  * ЩО ГРАТИ ПІСЛЯ ТРЕКУ, ЯКИЙ ДОГРАВ САМ.

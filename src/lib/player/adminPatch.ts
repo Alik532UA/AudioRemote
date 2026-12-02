@@ -1,7 +1,13 @@
-import { isAssignable } from '$lib/hotkeys/hotkeys';
-import { isColorSlug } from '$lib/config/trackColors';
-import { isVisibility, MAX_GAP_SEC, MAX_ICON, MAX_PLAYS, toTrigger } from '$lib/audio/boardConfig';
-import type { BoardTrack } from '$lib/board/editor';
+import { isAssignable } from '#lib/hotkeys/hotkeys.ts';
+import { isColorSlug } from '#lib/config/trackColors.ts';
+import {
+	isVisibility,
+	MAX_GAP_SEC,
+	MAX_ICON,
+	MAX_PLAYS,
+	toTrigger
+} from '#lib/audio/boardConfig.ts';
+import type { BoardTrack } from '#lib/board/editor.ts';
 
 /**
  * ЩО САМЕ ДОЗВОЛЕНО ЗМІНИТИ АДМІНІСТРАТОРОВІ.

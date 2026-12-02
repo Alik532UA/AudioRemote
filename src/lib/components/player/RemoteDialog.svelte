@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { IconCheck, IconClose, IconCopy } from '$lib/config/icons';
-	import { t, type TranslationKey } from '$lib/i18n/i18n.svelte';
-	import { confirmed } from '$lib/services/confirmed.svelte';
-	import PasswordField from '$lib/components/ui/PasswordField.svelte';
-	import CopyButton from '$lib/components/ui/CopyButton.svelte';
-	import QrCode from '$lib/components/ui/QrCode.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
+	import { IconCheck, IconClose, IconCopy } from '#lib/config/icons.ts';
+	import { t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
+	import { confirmed } from '#lib/services/confirmed.svelte.ts';
+	import PasswordField from '#lib/components/ui/PasswordField.svelte';
+	import CopyButton from '#lib/components/ui/CopyButton.svelte';
+	import QrCode from '#lib/components/ui/QrCode.svelte';
+	import Switch from '#lib/components/ui/Switch.svelte';
 	import AdminSetup from './AdminSetup.svelte';
 
 	/**

@@ -2,16 +2,16 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { boardSession } from '$lib/board/session.svelte';
-	import { boardPath } from '$lib/board/boardPath';
-	import { kindOf } from '$lib/board/myBoards';
-	import { ensureBoard } from '$lib/net/board';
-	import { trackPresence, watchPresence } from '$lib/net/presence';
-	import { panelLog } from '$lib/services/panelLog.svelte';
-	import { Roster, type Seat } from '$lib/services/roster';
-	import { Spotlight, type SpotlightView } from '$lib/panel/spotlight';
-	import { pruneAcks, watchCommands } from '$lib/net/commands';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { boardSession } from '#lib/board/session.svelte.ts';
+	import { boardPath } from '#lib/board/boardPath.ts';
+	import { kindOf } from '#lib/board/myBoards.ts';
+	import { ensureBoard } from '#lib/net/board.ts';
+	import { trackPresence, watchPresence } from '#lib/net/presence.ts';
+	import { panelLog } from '#lib/services/panelLog.svelte.ts';
+	import { Roster, type Seat } from '#lib/services/roster.ts';
+	import { Spotlight, type SpotlightView } from '#lib/panel/spotlight.ts';
+	import { pruneAcks, watchCommands } from '#lib/net/commands.ts';
 	import {
 		emptyPanel,
 		publishPanel,
@@ -19,7 +19,7 @@
 		publishVerdict,
 		watchPanel,
 		watchPanelState
-	} from '$lib/net/panel';
+	} from '#lib/net/panel.ts';
 	import {
 		gridOf,
 		PANEL_COLS,
@@ -29,26 +29,26 @@
 		type PanelCommand,
 		type PanelCommandType,
 		type VerdictKind
-	} from '$lib/net/panelTypes';
-	import { applyPanelCommand, refused, type PanelOutcome } from '$lib/panel/apply';
-	import { pressOf, type Touched } from '$lib/panel/press';
-	import { starterPanel } from '$lib/panel/starter';
-	import { controlOf, fits, moveTo, sizeOf, turned, withSize } from '$lib/panel/layout';
-	import { keepPanel, recallPanel } from '$lib/panel/keep';
-	import { mark } from '$lib/services/breadcrumbs';
-	import { attentionState } from '$lib/services/attention.svelte';
-	import { describeError } from '$lib/net/describeError';
-	import Failure from '$lib/components/ui/Failure.svelte';
-	import RemoteDialog from '$lib/components/player/RemoteDialog.svelte';
-	import PanelBuilder from '$lib/components/panel/PanelBuilder.svelte';
-	import PanelHelp from '$lib/components/panel/PanelHelp.svelte';
-	import InfoHead from '$lib/components/panel/InfoHead.svelte';
-	import PanelWall from '$lib/components/panel/PanelWall.svelte';
-	import PanelLog from '$lib/components/panel/PanelLog.svelte';
-	import ScreenControls from '$lib/components/panel/ScreenControls.svelte';
-	import { screenView } from '$lib/services/screenView.svelte';
-	import CellDialog from '$lib/components/panel/CellDialog.svelte';
-	import type { TranslationKey } from '$lib/i18n/i18n.svelte';
+	} from '#lib/net/panelTypes.ts';
+	import { applyPanelCommand, refused, type PanelOutcome } from '#lib/panel/apply.ts';
+	import { pressOf, type Touched } from '#lib/panel/press.ts';
+	import { starterPanel } from '#lib/panel/starter.ts';
+	import { controlOf, fits, moveTo, sizeOf, turned, withSize } from '#lib/panel/layout.ts';
+	import { keepPanel, recallPanel } from '#lib/panel/keep.ts';
+	import { mark } from '#lib/services/breadcrumbs.ts';
+	import { attentionState } from '#lib/services/attention.svelte.ts';
+	import { describeError } from '#lib/net/describeError.ts';
+	import Failure from '#lib/components/ui/Failure.svelte';
+	import RemoteDialog from '#lib/components/player/RemoteDialog.svelte';
+	import PanelBuilder from '#lib/components/panel/PanelBuilder.svelte';
+	import PanelHelp from '#lib/components/panel/PanelHelp.svelte';
+	import InfoHead from '#lib/components/panel/InfoHead.svelte';
+	import PanelWall from '#lib/components/panel/PanelWall.svelte';
+	import PanelLog from '#lib/components/panel/PanelLog.svelte';
+	import ScreenControls from '#lib/components/panel/ScreenControls.svelte';
+	import { screenView } from '#lib/services/screenView.svelte.ts';
+	import CellDialog from '#lib/components/panel/CellDialog.svelte';
+	import type { TranslationKey } from '#lib/i18n/i18n.svelte.ts';
 
 	/**
 	 * ТАБЛО — екран того, хто сидить за звуковим пультом.
@@ -149,7 +149,7 @@
 		 * на цьому екрані не має ні панелі, ні сенсу.
 		 */
 		if (!board || kindOf(board) !== 'info' || board.role !== 'player') {
-			void goto(resolve('/menu'));
+			void goto(resolve('menu'));
 			return;
 		}
 
@@ -341,11 +341,19 @@
 		if (!board) return;
 
 		const at = Date.now();
+
 		const result = applyPanelCommand(
 			panel,
 			{ levels, flags },
-			{ by: 'self', type, at, cell, ...(value === undefined ? {} : { value }) }
+			{
+				by: 'self',
+				type,
+				at,
+				cell,
+				...(value === undefined ? {} : { value })
+			}
 		);
+
 		if (refused(result)) return;
 
 		remember(result, { cell, type, value }, `self-${at}-${cell}`, true, '', [seat]);

@@ -1,6 +1,6 @@
-import type { AudioEngine } from '$lib/audio/engine.svelte';
-import type { BoardTrack } from '$lib/board/editor';
-import type { Command } from '$lib/net/boardTypes';
+import type { AudioEngine } from '#lib/audio/engine.svelte.ts';
+import type { BoardTrack } from '#lib/board/editor.ts';
+import type { Command } from '#lib/net/boardTypes.ts';
 
 export type RepeatLookup = (trackId: string) => { plays: number; gapSec: number };
 

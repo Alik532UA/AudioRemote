@@ -30,7 +30,7 @@
  * працює».
  */
 
-import type { TranslationKey } from '$lib/i18n/i18n.svelte';
+import type { TranslationKey } from '#lib/i18n/i18n.svelte.ts';
 
 export type HotkeyAction =
 	/** Запустити трек за порядковим номером серед показаних, з нуля. */

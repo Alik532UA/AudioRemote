@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 
 	/**
 	 * СТОРІНКА ПОМИЛКИ — щоб замість неї не було білого аркуша.
@@ -36,7 +36,7 @@
 		<p class="fail__detail mono" data-testid="error-detail">{detail}</p>
 	{/if}
 
-	<a class="btn" href={resolve('/menu')} data-testid="error-to-menu">{t('error.toMenu')}</a>
+	<a class="btn" href={resolve('menu')} data-testid="error-to-menu">{t('error.toMenu')}</a>
 
 	<p class="fail__version mono">{__APP_VERSION__}</p>
 </div>

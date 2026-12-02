@@ -1,4 +1,4 @@
-import { boardPath } from '$lib/board/boardPath';
+import { boardPath } from '#lib/board/boardPath.ts';
 import { connect } from './firebase';
 import {
 	BOARD_SCHEMA,

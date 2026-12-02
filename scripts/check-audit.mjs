@@ -186,7 +186,9 @@ console.log(
 );
 
 if (blocking > 0) {
-	console.error(`❌ блокуючих уразливостей рівня ${THRESHOLD.join('/')}: ${blocking} (${blockingPackages.map(([p]) => p).join(', ')})`);
+	console.error(
+		`❌ блокуючих уразливостей рівня ${THRESHOLD.join('/')}: ${blocking} (${blockingPackages.map(([p]) => p).join(', ')})`
+	);
 	console.error('   Подробиці: npm audit --audit-level=high');
 	process.exit(1);
 }

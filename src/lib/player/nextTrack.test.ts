@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextAfter } from './nextTrack';
-import { DEFAULT_PLAY, type PlayPolicy } from '$lib/audio/boardConfig';
+import { DEFAULT_PLAY, type PlayPolicy } from '#lib/audio/boardConfig.ts';
 
 /**
  * ТУТ ПЕРЕВІРЯЄТЬСЯ ТЕ, ЧОГО НЕ ВИДНО НА ЕКРАНІ, ПОКИ НЕ ПІЗНО.

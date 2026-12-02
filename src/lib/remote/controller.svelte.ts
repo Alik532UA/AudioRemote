@@ -1,18 +1,18 @@
-import { boardPath } from '$lib/board/boardPath';
-import type { ActiveBoard } from '$lib/board/session.svelte';
-import { watchInfo, watchLibrary, watchState } from '$lib/net/board';
-import type { BoardInfo, CommandType, Library, PlayerState, Track } from '$lib/net/boardTypes';
-import { sendCommand, serverNow, waitForAck } from '$lib/net/commands';
-import { hasPlayer, trackPresence, watchPresence } from '$lib/net/presence';
-import { MAX_WHO } from '$lib/net/panelTypes';
-import { settings } from '$lib/settings/settings.svelte';
+import { boardPath } from '#lib/board/boardPath.ts';
+import type { ActiveBoard } from '#lib/board/session.svelte.ts';
+import { watchInfo, watchLibrary, watchState } from '#lib/net/board.ts';
+import type { BoardInfo, CommandType, Library, PlayerState, Track } from '#lib/net/boardTypes.ts';
+import { sendCommand, serverNow, waitForAck } from '#lib/net/commands.ts';
+import { hasPlayer, trackPresence, watchPresence } from '#lib/net/presence.ts';
+import { MAX_WHO } from '#lib/net/panelTypes.ts';
+import { settings } from '#lib/settings/settings.svelte.ts';
 import {
 	builtinFor,
 	isHotkeyEvent,
 	keyLabelsFor,
 	trackForDigit,
 	type HotkeyAction
-} from '$lib/hotkeys/hotkeys';
+} from '#lib/hotkeys/hotkeys.ts';
 
 export interface VisibleTrack extends Track {
 	id: string;

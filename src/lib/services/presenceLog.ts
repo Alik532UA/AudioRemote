@@ -1,5 +1,5 @@
-import type { BoardRole } from '$lib/board/myBoards';
-import type { PresenceMap } from '$lib/net/presence';
+import type { BoardRole } from '#lib/board/myBoards.ts';
+import type { PresenceMap } from '#lib/net/presence.ts';
 
 /**
  * ХТО ПРИЙШОВ І ХТО ПІШОВ — подіями, а не числом.

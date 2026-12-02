@@ -1,8 +1,8 @@
 import { untrack } from 'svelte';
-import { AudioEngine, EngineError } from '$lib/audio/engine.svelte';
-import { LocalFolderSource } from '$lib/audio/localSource';
-import { runningInTauri, TauriFolderSource } from '$lib/audio/tauriSource';
-import type { AudioSource, SourceStatus } from '$lib/audio/source';
+import { AudioEngine, EngineError } from '#lib/audio/engine.svelte.ts';
+import { LocalFolderSource } from '#lib/audio/localSource.ts';
+import { runningInTauri, TauriFolderSource } from '#lib/audio/tauriSource.ts';
+import type { AudioSource, SourceStatus } from '#lib/audio/source.ts';
 import {
 	DEFAULT_PLAY,
 	MAX_GAP_SEC,
@@ -10,28 +10,28 @@ import {
 	MAX_PLAYS,
 	type PlayPolicy,
 	type TrackVisibility
-} from '$lib/audio/boardConfig';
-import { adminPath, boardPath, deriveAdminKey } from '$lib/board/boardPath';
-import type { BoardEditor, BoardTrack } from '$lib/board/editor';
-import type { ActiveBoard } from '$lib/board/session.svelte';
-import { closeChannel, openChannel, publishTracks } from '$lib/net/admin';
-import { ensureBoard, publishLibrary, publishState } from '$lib/net/board';
-import type { AdminCommandType, BoardInfo, Command, Track } from '$lib/net/boardTypes';
-import { pruneAcks, watchCommands } from '$lib/net/commands';
-import { trackPresence, watchConnection, watchPresence } from '$lib/net/presence';
+} from '#lib/audio/boardConfig.ts';
+import { adminPath, boardPath, deriveAdminKey } from '#lib/board/boardPath.ts';
+import type { BoardEditor, BoardTrack } from '#lib/board/editor.ts';
+import type { ActiveBoard } from '#lib/board/session.svelte.ts';
+import { closeChannel, openChannel, publishTracks } from '#lib/net/admin.ts';
+import { ensureBoard, publishLibrary, publishState } from '#lib/net/board.ts';
+import type { AdminCommandType, BoardInfo, Command, Track } from '#lib/net/boardTypes.ts';
+import { pruneAcks, watchCommands } from '#lib/net/commands.ts';
+import { trackPresence, watchConnection, watchPresence } from '#lib/net/presence.ts';
 import {
 	builtinFor,
 	isAssignable,
 	isHotkeyEvent,
 	keyLabelsFor,
 	type HotkeyAction
-} from '$lib/hotkeys/hotkeys';
-import { describeError } from '$lib/net/describeError';
-import { mark } from '$lib/services/breadcrumbs';
-import { deckLog, type DeckSource } from '$lib/services/deckLog.svelte';
-import { emptyTrigger, type TrackTrigger } from '$lib/triggers/trigger';
-import { triggerWatcher } from '$lib/triggers/watcher.svelte';
-import { schedulerWatcher } from '$lib/triggers/scheduler.svelte';
+} from '#lib/hotkeys/hotkeys.ts';
+import { describeError } from '#lib/net/describeError.ts';
+import { mark } from '#lib/services/breadcrumbs.ts';
+import { deckLog, type DeckSource } from '#lib/services/deckLog.svelte.ts';
+import { emptyTrigger, type TrackTrigger } from '#lib/triggers/trigger.ts';
+import { triggerWatcher } from '#lib/triggers/watcher.svelte.ts';
+import { schedulerWatcher } from '#lib/triggers/scheduler.svelte.ts';
 import { AUTO_MIN_MS, nextAfter } from './nextTrack';
 import { applyPatchedTracks } from './adminPatch';
 import { toConfig, toEntries } from './configMap';
@@ -335,7 +335,7 @@ export class PlayerController implements BoardEditor {
 		if (!this.engine.armed) await this.engine.arm();
 
 		const info: BoardInfo = await ensureBoard(this.board.key, this.board.name);
-		const { uid } = await import('$lib/net/firebase').then((module) => module.connect());
+		const { uid } = await import('#lib/net/firebase.ts').then((module) => module.connect());
 		this.owned = info.ownerUid === uid;
 
 		/*

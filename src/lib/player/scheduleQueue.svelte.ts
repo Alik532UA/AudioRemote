@@ -1,4 +1,4 @@
-import { deckLog } from '$lib/services/deckLog.svelte';
+import { deckLog } from '#lib/services/deckLog.svelte.ts';
 
 export interface QueuedTrack {
 	trackId: string;

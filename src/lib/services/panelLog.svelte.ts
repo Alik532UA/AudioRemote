@@ -1,6 +1,6 @@
-import type { PanelNotice } from '$lib/panel/apply';
-import { t } from '$lib/i18n/i18n.svelte';
-import { countRemotes, type PresenceMap } from '$lib/net/presence';
+import type { PanelNotice } from '#lib/panel/apply.ts';
+import { t } from '#lib/i18n/i18n.svelte.ts';
+import { countRemotes, type PresenceMap } from '#lib/net/presence.ts';
 import { PresenceEvents, type PresenceEventKind } from './presenceLog';
 
 /**

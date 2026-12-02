@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { IconDown, IconUp } from '$lib/config/icons';
-	import { readItem, writeItem } from '$lib/services/storage';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { IconDown, IconUp } from '#lib/config/icons.ts';
+	import { readItem, writeItem } from '#lib/services/storage.ts';
 
 	/**
 	 * ЯК ПРАЦЮЄ СКЛАДАЛЬНИК — збоку від нього, а не над ним.

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Roster, type Seat } from './roster';
 import { PRESENCE_GRACE_MS } from './presenceLog';
-import type { PresenceMap } from '$lib/net/presence';
+import type { PresenceMap } from '#lib/net/presence.ts';
 
 /**
  * МІСЦЕ ЗА ПУЛЬТОМ НЕ МУСИТЬ ПЕРЕЇЖДЖАТИ.

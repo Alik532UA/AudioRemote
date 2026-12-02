@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import TriggerEditor from './TriggerEditor.svelte';
-import { emptyTrigger, type TrackTrigger } from '$lib/triggers/trigger';
-import type { BoardEditor } from '$lib/board/editor';
+import { emptyTrigger, type TrackTrigger } from '#lib/triggers/trigger.ts';
+import type { BoardEditor } from '#lib/board/editor.ts';
 
 let app: ReturnType<typeof mount> | null = null;
 

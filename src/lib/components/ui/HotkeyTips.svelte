@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { IconInfo, IconKeyboard, IconPower } from '$lib/config/icons';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { IconInfo, IconKeyboard, IconPower } from '#lib/config/icons.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 
 	interface Props {
 		/** Показати «не закривайте вкладку». Правда лише для приймача. */

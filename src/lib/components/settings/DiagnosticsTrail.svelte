@@ -9,10 +9,10 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { IconCheck } from '$lib/config/icons';
-	import { confirmed } from '$lib/services/confirmed.svelte';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { currentTrail, previousTrail, trailAsText } from '$lib/services/breadcrumbs';
+	import { IconCheck } from '#lib/config/icons.ts';
+	import { confirmed } from '#lib/services/confirmed.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { currentTrail, previousTrail, trailAsText } from '#lib/services/breadcrumbs.ts';
 
 	const copied = confirmed();
 	let trail = $state<{ at: number; step: string }[]>([]);

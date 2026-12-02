@@ -1,4 +1,4 @@
-import { adminPath } from '$lib/board/boardPath';
+import { adminPath } from '#lib/board/boardPath.ts';
 import { connect } from './firebase';
 import { BOARD_SCHEMA, type AdminTracks } from './boardTypes';
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { attentionState } from './attention.svelte';
-import { colorOf } from '$lib/config/trackColors';
+import { colorOf } from '#lib/config/trackColors.ts';
 import { PREFIX } from './storage';
 import { memoryStorage } from '../../gates/storage';
 

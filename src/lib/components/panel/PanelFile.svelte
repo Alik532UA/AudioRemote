@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import type { Panel } from '$lib/net/panelTypes';
-	import { panelFromText, panelToText } from '$lib/panel/keep';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import type { Panel } from '#lib/net/panelTypes.ts';
+	import { panelFromText, panelToText } from '#lib/panel/keep.ts';
 
 	/**
 	 * ПАНЕЛЬ У ФАЙЛ І З ФАЙЛУ.

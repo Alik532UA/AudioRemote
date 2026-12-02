@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 
 	/**
 	 * ПОЛАМАНА СТОРІНКА — те, що показує межа помилки замість вмісту.
@@ -29,10 +29,11 @@
 	<p class="crash__hint">{t('error.crashHint')}</p>
 
 	<div class="crash__actions">
-		<button class="btn btn--primary" type="button" onclick={onretry} data-testid="crash-retry">
-			{t('error.retry')}
-		</button>
-		<a class="btn" href={resolve('/menu')} data-testid="crash-to-menu">{t('error.toMenu')}</a>
+		<button class="btn btn--primary" type="button" onclick={onretry} data-testid="crash-retry"
+			>{t('error.retry')}</button
+		>
+
+		<a class="btn" href={resolve('menu')} data-testid="crash-to-menu">{t('error.toMenu')}</a>
 	</div>
 </div>
 

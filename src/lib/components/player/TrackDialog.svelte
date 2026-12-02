@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { IconKeyboard } from '$lib/config/icons';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { MAX_GAP_SEC, MAX_ICON, MAX_PLAYS } from '$lib/audio/boardConfig';
-	import { isAssignable, labelForCode, ordinalKey } from '$lib/hotkeys/hotkeys';
-	import type { BoardEditor, BoardTrack } from '$lib/board/editor';
+	import { IconKeyboard } from '#lib/config/icons.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { MAX_GAP_SEC, MAX_ICON, MAX_PLAYS } from '#lib/audio/boardConfig.ts';
+	import { isAssignable, labelForCode, ordinalKey } from '#lib/hotkeys/hotkeys.ts';
+	import type { BoardEditor, BoardTrack } from '#lib/board/editor.ts';
 	import TrackDialogHead from './TrackDialogHead.svelte';
 	import TriggerEditor from './TriggerEditor.svelte';
-	import ColorPalette from '$lib/components/ui/ColorPalette.svelte';
-	import NumberStepper from '$lib/components/ui/NumberStepper.svelte';
+	import ColorPalette from '#lib/components/ui/ColorPalette.svelte';
+	import NumberStepper from '#lib/components/ui/NumberStepper.svelte';
 	import VisibilityPicker from './VisibilityPicker.svelte';
 
 	interface Props {

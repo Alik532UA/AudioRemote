@@ -3,21 +3,21 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { IconCheck, IconCopy, IconDice, IconWarning } from '$lib/config/icons';
-	import { t, type TranslationKey } from '$lib/i18n/i18n.svelte';
-	import { deriveBoardKey } from '$lib/board/boardPath';
+	import { IconCheck, IconCopy, IconDice, IconWarning } from '#lib/config/icons.ts';
+	import { t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
+	import { deriveBoardKey } from '#lib/board/boardPath.ts';
 	import {
 		makeBoardId,
 		makePassword,
 		MIN_PASSWORD_LENGTH,
 		normalizePassword
-	} from '$lib/board/secret';
-	import { describeError } from '$lib/net/describeError';
-	import Failure from '$lib/components/ui/Failure.svelte';
-	import { kindFromSearch, rememberBoard } from '$lib/board/myBoards';
-	import { boardSession } from '$lib/board/session.svelte';
-	import { settings } from '$lib/settings/settings.svelte';
-	import PasswordField from '$lib/components/ui/PasswordField.svelte';
+	} from '#lib/board/secret.ts';
+	import { describeError } from '#lib/net/describeError.ts';
+	import Failure from '#lib/components/ui/Failure.svelte';
+	import { kindFromSearch, rememberBoard } from '#lib/board/myBoards.ts';
+	import { boardSession } from '#lib/board/session.svelte.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import PasswordField from '#lib/components/ui/PasswordField.svelte';
 
 	/**
 	 * ВИД ДОШКИ ПРИХОДИТЬ АДРЕСОЮ, а форма лишається одна.

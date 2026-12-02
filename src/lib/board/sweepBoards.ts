@@ -1,6 +1,6 @@
 import { isBoardExpired } from './boardLifetime';
 import { forgetBoard, listBoards, type SavedBoard } from './myBoards';
-import { mark } from '$lib/services/breadcrumbs';
+import { mark } from '#lib/services/breadcrumbs.ts';
 
 /**
  * ПРИБРАТИ СВОЇ ПРОСТРОЧЕНІ ДОШКИ — перший із двох автоматичних шарів.
@@ -50,7 +50,7 @@ export async function sweepOwnExpiredBoards(now: number = Date.now()): Promise<S
 	const mine = listBoards().filter((board) => Boolean(board.password));
 	if (mine.length === 0) return result;
 
-	const { readInfo } = await import('$lib/net/board');
+	const { readInfo } = await import('#lib/net/board.ts');
 
 	for (const board of mine) {
 		try {
@@ -94,12 +94,12 @@ export async function sweepOwnExpiredBoards(now: number = Date.now()): Promise<S
 async function removeBoardEverywhere(board: SavedBoard): Promise<void> {
 	if (board.adminPassword) {
 		const { deriveAdminKey } = await import('./boardPath');
-		const { closeChannel } = await import('$lib/net/admin');
+		const { closeChannel } = await import('#lib/net/admin.ts');
 		// Саме `key`, а не `id`: канал виведений з АДРЕСИ дошки (`deriveAdminKey`).
 		await closeChannel(await deriveAdminKey(board.key, board.adminPassword));
 	}
 
-	const { deleteBoard } = await import('$lib/net/board');
+	const { deleteBoard } = await import('#lib/net/board.ts');
 	await deleteBoard(board.key);
 	forgetBoard(board.key);
 }

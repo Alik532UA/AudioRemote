@@ -1,4 +1,4 @@
-import { readSessionJson, removeSessionItem, writeSessionJson } from '$lib/services/storage';
+import { readSessionJson, removeSessionItem, writeSessionJson } from '#lib/services/storage.ts';
 import type { BoardKind, BoardRole, SavedBoard } from './myBoards';
 
 /**

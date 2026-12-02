@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { plural, t } from '$lib/i18n/i18n.svelte';
-	import type { Panel, PanelCell } from '$lib/net/panelTypes';
-	import { layoutPanel, type Placed } from '$lib/panel/layout';
-	import { colorOf } from '$lib/config/trackColors';
+	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import type { Panel, PanelCell } from '#lib/net/panelTypes.ts';
+	import { layoutPanel, type Placed } from '#lib/panel/layout.ts';
+	import { colorOf } from '#lib/config/trackColors.ts';
 
 	/**
 	 * СІТКА В РЕЖИМІ СКЛАДАННЯ — ОКРЕМА, а не та сама з прапорцем.

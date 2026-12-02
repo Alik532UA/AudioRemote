@@ -1,4 +1,4 @@
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 import { clearOwn, clearOwnSession } from './storage';
 import { deleteOwnCaches, unregisterOwnServiceWorkers } from './ownScope';
 
@@ -96,7 +96,7 @@ export async function hardReset(): Promise<ResetReport> {
 	url.searchParams.set('reset', String(Date.now()));
 	// На корінь застосунку, а не на поточну адресу: скидання роблять саме тоді,
 	// коли поточна сторінка й не відкривається.
-	url.pathname = `${base || ''}/`;
+	url.pathname = `${resolve('') || ''}/`;
 	window.location.replace(url.toString());
 
 	return report;

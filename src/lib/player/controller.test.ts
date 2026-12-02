@@ -10,8 +10,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 const net = vi.hoisted(() => ({ denied: false }));
 
-vi.mock('$lib/net/board', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/net/board')>()),
+vi.mock('#lib/net/board.ts', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/net/board.ts')>()),
 	publishLibrary: async () => {
 		if (!net.denied) return;
 		throw Object.assign(new Error('permission_denied at /library'), {
@@ -19,9 +19,9 @@ vi.mock('$lib/net/board', async (importOriginal) => ({
 		});
 	}
 }));
-import { MemorySource, titleLines } from '$lib/audio/source';
+import { MemorySource, titleLines } from '#lib/audio/source.ts';
 import { PlayerController } from './controller.svelte';
-import type { ActiveBoard } from '$lib/board/session.svelte';
+import type { ActiveBoard } from '#lib/board/session.svelte.ts';
 
 /**
  * ПОРЯДОК, КЛАВІШІ Й КОЛЬОРИ — без мережі й без діалогу вибору теки.

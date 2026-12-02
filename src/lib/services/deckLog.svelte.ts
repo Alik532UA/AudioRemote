@@ -1,5 +1,5 @@
-import type { Command, CommandType } from '$lib/net/boardTypes';
-import { countRemotes, namesOf, type PresenceMap } from '$lib/net/presence';
+import type { Command, CommandType } from '#lib/net/boardTypes.ts';
+import { countRemotes, namesOf, type PresenceMap } from '#lib/net/presence.ts';
 import { PresenceEvents } from './presenceLog';
 
 /**

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PRESENCE_GRACE_MS, PresenceEvents, sideOf, type PresenceEvent } from './presenceLog';
-import type { PresenceMap } from '$lib/net/presence';
+import type { PresenceMap } from '#lib/net/presence.ts';
 
 /**
  * ВИТРИМКА — ЄДИНЕ, ЗАРАДИ ЧОГО ЦЕЙ ФАЙЛ ІСНУЄ.

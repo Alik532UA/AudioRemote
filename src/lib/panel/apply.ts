@@ -4,7 +4,7 @@ import {
 	type Panel,
 	type PanelCommand,
 	type PanelState
-} from '$lib/net/panelTypes';
+} from '#lib/net/panelTypes.ts';
 
 /**
  * ЩО РОБИТЬ ПРОХАННЯ З ПАНЕЛЛЮ — однією чистою функцією.

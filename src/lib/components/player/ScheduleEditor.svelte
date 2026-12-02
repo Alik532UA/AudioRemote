@@ -5,14 +5,14 @@
   один із трьох типових пресетів дзвінків (початок, кінець або обидва).
 -->
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { IconPlus } from '$lib/config/icons';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { IconPlus } from '#lib/config/icons.ts';
 	import {
 		createSchoolPreset,
 		emptyBlock,
 		type ScheduleBlock,
 		type SchoolPresetType
-	} from '$lib/triggers/schedule';
+	} from '#lib/triggers/schedule.ts';
 	import ScheduleBlockCard from './ScheduleBlockCard.svelte';
 
 	interface Props {

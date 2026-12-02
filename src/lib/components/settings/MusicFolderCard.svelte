@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { IconCheck, IconFolder } from '$lib/config/icons';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { confirmed } from '$lib/services/confirmed.svelte';
-	import { rememberedFolder, rememberFolder, runningInTauri } from '$lib/audio/tauriSource';
+	import { IconCheck, IconFolder } from '#lib/config/icons.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { confirmed } from '#lib/services/confirmed.svelte.ts';
+	import { rememberedFolder, rememberFolder, runningInTauri } from '#lib/audio/tauriSource.ts';
 
 	/**
 	 * ПАПКА З МУЗИКОЮ — окрема картка, і не лише заради розміру панелі.

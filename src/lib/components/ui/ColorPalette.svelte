@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { colorNumber, TRACK_COLORS } from '$lib/config/trackColors';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { colorNumber, TRACK_COLORS } from '#lib/config/trackColors.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 
 	/**
 	 * ДЕСЯТЬ ЗАГОТОВОК І «БЕЗ КОЛЬОРУ» — один орган на весь застосунок.

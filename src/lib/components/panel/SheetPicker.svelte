@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import Picker from '$lib/components/ui/Picker.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import Picker from '#lib/components/ui/Picker.svelte';
 
 	/**
 	 * ЧИЙ ПУЛЬТ Я ДИВЛЮСЯ — вибір помічника, і тільки його.

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { onDestroy } from 'svelte';
-	import { IconBug, IconCheck, IconCopy, IconEyeOff, IconTrash } from '$lib/config/icons';
-	import { debugMode } from '$lib/services/debugMode.svelte';
-	import { createKeySequence } from '$lib/services/keySequence';
-	import { logService } from '$lib/services/logService.svelte';
+	import { IconBug, IconCheck, IconCopy, IconEyeOff, IconTrash } from '#lib/config/icons.ts';
+	import { debugMode } from '#lib/services/debugMode.svelte.ts';
+	import { createKeySequence } from '#lib/services/keySequence.ts';
+	import { logService } from '#lib/services/logService.svelte.ts';
 
 	let copied = $state(false);
 	let fallbackReport = $state<string | null>(null);

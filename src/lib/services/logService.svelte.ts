@@ -1,4 +1,4 @@
-import { browser, dev } from '$app/environment';
+import { browser, dev } from '$app/env';
 import { SvelteURL } from 'svelte/reactivity';
 import { trailAsText } from './breadcrumbs';
 

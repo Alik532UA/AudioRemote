@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		gridOf,
 		MAX_PANEL_COLS,
 		MAX_PANEL_ROWS,
 		type Grid,
 		type Panel
-	} from '$lib/net/panelTypes';
-	import { IconCheck } from '$lib/config/icons';
+	} from '#lib/net/panelTypes.ts';
+	import { IconCheck } from '#lib/config/icons.ts';
 	import PanelEditorGrid from './PanelEditorGrid.svelte';
 	import PanelFile from './PanelFile.svelte';
 

@@ -1,7 +1,9 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import { VitePWA, type Display, type ManifestOptions } from 'vite-plugin-pwa';
-import { readFileSync } from 'node:fs';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 
@@ -12,8 +14,53 @@ const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
  * встановлений застосунок, який відкривається на чужому шляху.
  */
 const isDev = process.argv.includes('dev');
-const base = process.env.BASE_PATH ?? (isDev ? '' : '/AudioRemote');
+const base = (process.env.BASE_PATH ?? (isDev ? '' : '/AudioRemote')) as '' | `/${string}`;
 const scope = base.endsWith('/') ? base : `${base}/`;
+
+export function asBrowserSees(text: string): string {
+	return text.replace(/\r\n?/g, '\n');
+}
+
+function inlineScriptHashes(templatePath: string): `sha256-${string}`[] {
+	const template = readFileSync(templatePath, 'utf8');
+	const inline = [...template.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+	return inline.map(
+		(match) =>
+			`sha256-${createHash('sha256').update(asBrowserSees(match[1])).digest('base64')}` as `sha256-${string}`
+	);
+}
+
+const appHtmlHashes = inlineScriptHashes('src/app.html');
+
+export const kitCsp = {
+	mode: 'hash',
+	directives: {
+		'default-src': ['self'],
+		'script-src': ['self', ...appHtmlHashes],
+		'style-src': ['self', 'unsafe-inline'],
+		'font-src': ['self'],
+		'media-src': ['self', 'blob:'],
+		'connect-src': [
+			'self',
+			'https:',
+			'ipc:',
+			'http://ipc.localhost',
+			'https://*.googleapis.com',
+			'https://*.firebasedatabase.app',
+			'wss://*.firebasedatabase.app',
+			'http://127.0.0.1:*',
+			'ws://127.0.0.1:*',
+			'http://localhost:*',
+			'ws://localhost:*'
+		],
+		'img-src': ['self', 'data:'],
+		'worker-src': ['self'],
+		'object-src': ['none'],
+		'base-uri': ['self'],
+		'form-action': ['self'],
+		'frame-ancestors': ['none']
+	}
+} satisfies NonNullable<Parameters<typeof sveltekit>[0]>['csp'];
 
 const manifest: Partial<ManifestOptions> = {
 	name: 'AudioRemote',
@@ -67,8 +114,14 @@ export default defineConfig({
 		__APP_VERSION__: JSON.stringify(pkg.version)
 	},
 	plugins: [
-		sveltekit(),
+		sveltekit({
+			adapter: adapter({ fallback: '404.html' }),
+			prerender: { entries: ['*'] },
+			paths: { base },
+			csp: kitCsp
+		}),
 		VitePWA({
+			outDir: '.svelte-kit/output/client',
 			filename: 'service-worker.js',
 			/*
 			 * `prompt`, а НЕ `autoUpdate`.

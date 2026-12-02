@@ -18,25 +18,30 @@
 		IconVolume,
 		IconWarning,
 		IconZap
-	} from '$lib/config/icons';
-	import { plural, t, type TranslationKey } from '$lib/i18n/i18n.svelte';
-	import { boardSession } from '$lib/board/session.svelte';
-	import { RemoteController } from '$lib/remote/controller.svelte';
-	import { RemoteEditor } from '$lib/remote/editor.svelte';
-	import { deriveAdminKey } from '$lib/board/boardPath';
-	import { channelExists } from '$lib/net/admin';
-	import AdminDialog from '$lib/components/remote/AdminDialog.svelte';
-	import TrackDialog from '$lib/components/player/TrackDialog.svelte';
-	import { colorOf } from '$lib/config/trackColors';
-	import { folderOf, titleLines } from '$lib/audio/source';
-	import Equalizer from '$lib/components/ui/Equalizer.svelte';
-	import { releaseAfterTap } from '$lib/services/focus';
-	import Blocker from '$lib/components/ui/Blocker.svelte';
-	import HotkeyTips from '$lib/components/ui/HotkeyTips.svelte';
-	import { boardPanel } from '$lib/services/boardPanel.svelte';
-	import { narrow } from '$lib/services/narrow.svelte';
-	import { settings } from '$lib/settings/settings.svelte';
-	import { createLatch, SEEK_HOLD_MS, SEEK_TOLERANCE_MS, VOLUME_HOLD_MS } from '$lib/remote/latch';
+	} from '#lib/config/icons.ts';
+	import { plural, t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
+	import { boardSession } from '#lib/board/session.svelte.ts';
+	import { RemoteController } from '#lib/remote/controller.svelte.ts';
+	import { RemoteEditor } from '#lib/remote/editor.svelte.ts';
+	import { deriveAdminKey } from '#lib/board/boardPath.ts';
+	import { channelExists } from '#lib/net/admin.ts';
+	import AdminDialog from '#lib/components/remote/AdminDialog.svelte';
+	import TrackDialog from '#lib/components/player/TrackDialog.svelte';
+	import { colorOf } from '#lib/config/trackColors.ts';
+	import { folderOf, titleLines } from '#lib/audio/source.ts';
+	import Equalizer from '#lib/components/ui/Equalizer.svelte';
+	import { releaseAfterTap } from '#lib/services/focus.ts';
+	import Blocker from '#lib/components/ui/Blocker.svelte';
+	import HotkeyTips from '#lib/components/ui/HotkeyTips.svelte';
+	import { boardPanel } from '#lib/services/boardPanel.svelte.ts';
+	import { narrow } from '#lib/services/narrow.svelte.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import {
+		createLatch,
+		SEEK_HOLD_MS,
+		SEEK_TOLERANCE_MS,
+		VOLUME_HOLD_MS
+	} from '#lib/remote/latch.ts';
 
 	let controller = $state<RemoteController | null>(null);
 
@@ -115,7 +120,7 @@
 		if (!board) {
 			// У МЕНЮ, а не в корінь: корінь — стрілочник, і за налаштуванням
 			// «відкривати приймач» він відправив би сюди знову, по колу.
-			void goto(resolve('/menu'));
+			void goto(resolve('menu'));
 			return;
 		}
 
@@ -763,6 +768,7 @@
 					те, що бачить людина за комп'ютером. Різне вікно розійшлося б із
 					плеєровим на першому ж новому полі.
 				-->
+
 				<TrackDialog track={chosen} controller={editor} onclose={() => (openFor = null)} />
 			{/if}
 		{/if}

@@ -205,7 +205,7 @@ describe('сітки безпеки (ERROR-HANDLING-v9 § 2)', () => {
 
 	it('доменні класи помилок наслідують AppError та коректно мапляться на ключі i18n', async () => {
 		const { AppError, ValidationError, NotFoundError, NetworkError, AuthError, errorToMessageKey } =
-			await import('$lib/errors');
+			await import('#lib/errors/index.ts');
 
 		const base = new AppError('CODE', 'msg');
 		expect(base).toBeInstanceOf(Error);

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { TRACK_VISIBILITIES, type TrackVisibility } from '$lib/audio/boardConfig';
-	import Picker from '$lib/components/ui/Picker.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { TRACK_VISIBILITIES, type TrackVisibility } from '#lib/audio/boardConfig.ts';
+	import Picker from '#lib/components/ui/Picker.svelte';
 
 	interface Props {
 		value: TrackVisibility;

@@ -88,7 +88,7 @@ const ENTRIES = sources.filter((f) => /^src\/routes\//.test(f) || /^src\/hooks\.
 
 function resolveImport(from: string, spec: string): string | null {
 	let base: string;
-	if (spec.startsWith('$lib/')) base = `src/lib/${spec.slice(5)}`;
+	if (spec.startsWith('#lib/')) base = `src/lib/${spec.slice(5)}`;
 	else if (spec.startsWith('./') || spec.startsWith('../')) {
 		base = resolve(dirname(from), spec).split('\\').join('/').replace(`${ROOT}/`, '');
 	} else return null; // пакет із node_modules або $app/* — не наш файл
@@ -174,7 +174,7 @@ const STATIC_EXCEPTIONS = new Set<string>([
 
 describe('сироти в static/ (§ 2.1, PS-STATIC-ORPHANS)', () => {
 	const assets = readdirSync('static');
-	const haystack = [...walk('src'), ...walk('scripts'), 'vite.config.ts', 'svelte.config.js']
+	const haystack = [...walk('src'), ...walk('scripts'), 'vite.config.ts']
 		.filter((f) => /\.(ts|svelte|mjs|js|html|json)$/.test(f))
 		.map(read)
 		.join('\n');
@@ -235,7 +235,7 @@ const OVERSIZED_ALLOWLIST: Readonly<Record<string, number>> = {
 	// органом — `BoardNotices`. Стеля опускається РАЗОМ із файлом.
 	// 830 → 828: сповіщення черги розкладу винесене в `DeckQueuedNotice.svelte`.
 	'src/routes/player/+page.svelte': 828,
-	'src/routes/remote/+page.svelte': 866,
+	'src/routes/remote/+page.svelte': 871,
 	// 541 → 524: політика відтворення додала двадцять один рядок і вперлася б у
 	// стелю. Замість підняття з контролера винесений переклад «файл у теці ↔
 	// список на екрані» (`configMap.ts`) — найдовша його частина без мережі,

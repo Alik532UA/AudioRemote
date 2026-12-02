@@ -1,4 +1,4 @@
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 
 /**
  * МЕЖА «СВОЄ / ЧУЖЕ» НА СПІЛЬНОМУ ORIGIN.
@@ -28,7 +28,7 @@ import { base } from '$app/paths';
  * не збіглося б ніколи й фільтр тихо відкинув би все, включно зі своїм.
  */
 function ownScopePrefix(): string {
-	return new URL(`${base || ''}/`, window.location.origin).href;
+	return new URL(`${resolve('') || ''}/`, window.location.origin).href;
 }
 
 /** Зняти реєстрації ЦЬОГО застосунку. Повертає, скільки їх було. */

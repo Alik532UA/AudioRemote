@@ -1,4 +1,4 @@
-import { colorOf } from '$lib/config/trackColors';
+import { colorOf } from '#lib/config/trackColors.ts';
 import { readItem, writeItem } from './storage';
 
 /**

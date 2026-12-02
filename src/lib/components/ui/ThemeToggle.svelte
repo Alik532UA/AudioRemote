@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { IconMoon, IconSun } from '$lib/config/icons';
-	import { themeState } from '$lib/services/theme.svelte';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { IconMoon, IconSun } from '#lib/config/icons.ts';
+	import { themeState } from '#lib/services/theme.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 
 	/**
 	 * ПЕРЕМИКАЧ ТЕМИ — перенесений із `BGLog/brr-log` (`ThemeToggle.tsx`).

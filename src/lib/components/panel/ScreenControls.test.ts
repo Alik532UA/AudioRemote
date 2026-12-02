@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import ScreenControls from './ScreenControls.svelte';
-import { starterPanel } from '$lib/panel/starter';
-import type { Panel } from '$lib/net/panelTypes';
+import { starterPanel } from '#lib/panel/starter.ts';
+import type { Panel } from '#lib/net/panelTypes.ts';
 
 function renderControls(props: Partial<ComponentProps<typeof ScreenControls>> = {}) {
 	const host = document.createElement('div');

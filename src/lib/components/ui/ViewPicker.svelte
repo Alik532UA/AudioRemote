@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Picker from './Picker.svelte';
-	import { screenView, VIEWS, type View } from '$lib/services/screenView.svelte';
+	import { screenView, VIEWS, type View } from '#lib/services/screenView.svelte.ts';
 
 	/**
 	 * ЩО ВИДНО НА ЦІЙ СТОРІНЦІ.

@@ -2,14 +2,14 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { t, type TranslationKey } from '$lib/i18n/i18n.svelte';
-	import { boardSession } from '$lib/board/session.svelte';
-	import { boardPath } from '$lib/board/boardPath';
-	import { kindOf } from '$lib/board/myBoards';
-	import { watchInfo } from '$lib/net/board';
-	import { hasPlayer, tellPresence, trackPresence, watchPresence } from '$lib/net/presence';
-	import { sendCommand, waitForAck } from '$lib/net/commands';
-	import { emptyPanel, watchPanel, watchPanelState, watchVerdict } from '$lib/net/panel';
+	import { t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
+	import { boardSession } from '#lib/board/session.svelte.ts';
+	import { boardPath } from '#lib/board/boardPath.ts';
+	import { kindOf } from '#lib/board/myBoards.ts';
+	import { watchInfo } from '#lib/net/board.ts';
+	import { hasPlayer, tellPresence, trackPresence, watchPresence } from '#lib/net/presence.ts';
+	import { sendCommand, waitForAck } from '#lib/net/commands.ts';
+	import { emptyPanel, watchPanel, watchPanelState, watchVerdict } from '#lib/net/panel.ts';
 	import {
 		MAX_WHO,
 		VERDICT_FRESH_MS,
@@ -17,23 +17,23 @@
 		type PanelCommandType,
 		type PanelState,
 		type PanelVerdict
-	} from '$lib/net/panelTypes';
-	import { settings } from '$lib/settings/settings.svelte';
-	import { controlOf, sheetsOf } from '$lib/panel/layout';
-	import { readItem, writeItem } from '$lib/services/storage';
-	import { mark } from '$lib/services/breadcrumbs';
-	import { attentionState } from '$lib/services/attention.svelte';
-	import { describeError } from '$lib/net/describeError';
-	import Blocker from '$lib/components/ui/Blocker.svelte';
-	import Failure from '$lib/components/ui/Failure.svelte';
-	import PanelGrid from '$lib/components/panel/PanelGrid.svelte';
-	import SheetPicker from '$lib/components/panel/SheetPicker.svelte';
-	import VerdictToast from '$lib/components/panel/VerdictToast.svelte';
-	import PanelLog from '$lib/components/panel/PanelLog.svelte';
-	import { applyPanelCommand, refused } from '$lib/panel/apply';
-	import { panelLog } from '$lib/services/panelLog.svelte';
-	import { connect } from '$lib/net/firebase';
-	import type { BoardInfo } from '$lib/net/boardTypes';
+	} from '#lib/net/panelTypes.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import { controlOf, sheetsOf } from '#lib/panel/layout.ts';
+	import { readItem, writeItem } from '#lib/services/storage.ts';
+	import { mark } from '#lib/services/breadcrumbs.ts';
+	import { attentionState } from '#lib/services/attention.svelte.ts';
+	import { describeError } from '#lib/net/describeError.ts';
+	import Blocker from '#lib/components/ui/Blocker.svelte';
+	import Failure from '#lib/components/ui/Failure.svelte';
+	import PanelGrid from '#lib/components/panel/PanelGrid.svelte';
+	import SheetPicker from '#lib/components/panel/SheetPicker.svelte';
+	import VerdictToast from '#lib/components/panel/VerdictToast.svelte';
+	import PanelLog from '#lib/components/panel/PanelLog.svelte';
+	import { applyPanelCommand, refused } from '#lib/panel/apply.ts';
+	import { panelLog } from '#lib/services/panelLog.svelte.ts';
+	import { connect } from '#lib/net/firebase.ts';
+	import type { BoardInfo } from '#lib/net/boardTypes.ts';
 
 	/**
 	 * ПІДКАЗКА — екран помічника в залі.
@@ -135,7 +135,7 @@
 		const board = boardSession.current;
 
 		if (!board || kindOf(board) !== 'info' || board.role !== 'remote') {
-			void goto(resolve('/menu'));
+			void goto(resolve('menu'));
 			return;
 		}
 
@@ -158,6 +158,7 @@
 				track(() => panelLog.forget());
 				track(await watchInfo(board.key, (next) => (info = next)));
 				track(await watchPanel(board.key, (next) => (panel = next ?? emptyPanel())));
+
 				track(
 					await watchPanelState(board.key, (state) => {
 						levels = state?.levels ?? {};
@@ -285,6 +286,7 @@
 			...(value === undefined ? {} : { value })
 		});
 		if (refused(result)) return;
+
 		panelLog.asked(
 			result.notice,
 			`echo-${at}-${cell}`,
@@ -306,11 +308,13 @@
 			// Підпис їде разом із проханням; порожній не пишеться зовсім —
 			// порожнє поле в базі означало б «назвався нічим».
 			const who = settings.displayName.trim().slice(0, MAX_WHO);
+
 			const { id } = await sendCommand(boardPath(board.key), type, value, {
 				cell,
 				...(who ? { name: who } : {})
 			});
 			const ack = await waitForAck(boardPath(board.key), id);
+
 			if (ack === null) trouble = 'panel.noAck';
 			else if (!ack.ok) trouble = (ack.error as TranslationKey) ?? 'error.unknown';
 		} catch {

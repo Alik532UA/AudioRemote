@@ -13,32 +13,32 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { confirmed } from '$lib/services/confirmed.svelte';
+	import { confirmed } from '#lib/services/confirmed.svelte.ts';
 	import DiagnosticsTrail from './DiagnosticsTrail.svelte';
 	import HardResetButton from './HardResetButton.svelte';
 	import MusicFolderCard from './MusicFolderCard.svelte';
 	import ContactCard from './ContactCard.svelte';
 	import AutoStartSwitch from './AutoStartSwitch.svelte';
-	import { IconCheck, IconDice, IconTrash, IconWarning } from '$lib/config/icons';
-	import { i18n, LOCALES, t, type Locale } from '$lib/i18n/i18n.svelte';
+	import { IconCheck, IconDice, IconTrash, IconWarning } from '#lib/config/icons.ts';
+	import { i18n, LOCALES, t, type Locale } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		makeBoardId,
 		makePassword,
 		normalizeBoardId,
 		normalizePassword
-	} from '$lib/board/secret';
-	import { MAX_NAME, settings } from '$lib/settings/settings.svelte';
+	} from '#lib/board/secret.ts';
+	import { MAX_NAME, settings } from '#lib/settings/settings.svelte.ts';
 	import {
 		START_BOARDS,
 		START_PAGES,
 		type StartBoard,
 		type StartPage
-	} from '$lib/settings/startPage.svelte';
-	import PasswordField from '$lib/components/ui/PasswordField.svelte';
-	import ThemeSwitcher from '$lib/components/ui/ThemeSwitcher.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import Picker from '$lib/components/ui/Picker.svelte';
-	import { isEmulator } from '$lib/net/firebase';
+	} from '#lib/settings/startPage.svelte.ts';
+	import PasswordField from '#lib/components/ui/PasswordField.svelte';
+	import ThemeSwitcher from '#lib/components/ui/ThemeSwitcher.svelte';
+	import Switch from '#lib/components/ui/Switch.svelte';
+	import Picker from '#lib/components/ui/Picker.svelte';
+	import { isEmulator } from '#lib/net/firebase.ts';
 
 	const LOCALE_NAMES: Record<Locale, string> = { uk: 'Українська', en: 'English' };
 

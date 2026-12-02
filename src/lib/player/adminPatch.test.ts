@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { applyPatch } from './adminPatch';
-import { MAX_GAP_SEC, MAX_ICON, MAX_PLAYS } from '$lib/audio/boardConfig';
-import type { BoardTrack } from '$lib/board/editor';
+import { MAX_GAP_SEC, MAX_ICON, MAX_PLAYS } from '#lib/audio/boardConfig.ts';
+import type { BoardTrack } from '#lib/board/editor.ts';
 
 /**
  * ЩО ПРОХОДИТЬ КРІЗЬ АДМІНСЬКУ ЗМІНУ, А ЩО НІ.

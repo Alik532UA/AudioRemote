@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SavedBoard } from '$lib/board/myBoards';
+import type { SavedBoard } from '#lib/board/myBoards.ts';
 import { decideStart, isStartPage, START_PAGES } from './startPage.svelte';
 
 /**

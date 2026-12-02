@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { t, type TranslationKey } from '$lib/i18n/i18n.svelte';
-	import { IconWarning } from '$lib/config/icons';
-	import type { PlayerController } from '$lib/player/controller.svelte';
+	import { t, type TranslationKey } from '#lib/i18n/i18n.svelte.ts';
+	import { IconWarning } from '#lib/config/icons.ts';
+	import type { PlayerController } from '#lib/player/controller.svelte.ts';
 
 	/**
 	 * ТРИ МОВЧАЗНІ ВІДМОВИ, які раніше було видно лише на чужому екрані.

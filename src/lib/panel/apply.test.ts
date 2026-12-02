@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyPanelCommand, refused, type Levels } from './apply';
-import { DEFAULT_LEVEL, type Panel, type PanelCommand } from '$lib/net/panelTypes';
+import { DEFAULT_LEVEL, type Panel, type PanelCommand } from '#lib/net/panelTypes.ts';
 
 /**
  * ТУТ ПЕРЕВІРЯЄТЬСЯ РІВНО ТЕ, ЩО ПРИХОДИТЬ ІЗ МЕРЕЖІ.

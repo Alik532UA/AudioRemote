@@ -1,11 +1,11 @@
-import { adminPath } from '$lib/board/boardPath';
-import type { BoardEditor, BoardTrack } from '$lib/board/editor';
-import { watchTracks } from '$lib/net/admin';
-import type { AdminCommandType } from '$lib/net/boardTypes';
-import { sendCommand, waitForAck } from '$lib/net/commands';
-import { keyLabelsFor } from '$lib/hotkeys/hotkeys';
-import { emptyTrigger, type TrackTrigger } from '$lib/triggers/trigger';
-import type { TrackVisibility } from '$lib/audio/boardConfig';
+import { adminPath } from '#lib/board/boardPath.ts';
+import type { BoardEditor, BoardTrack } from '#lib/board/editor.ts';
+import { watchTracks } from '#lib/net/admin.ts';
+import type { AdminCommandType } from '#lib/net/boardTypes.ts';
+import { sendCommand, waitForAck } from '#lib/net/commands.ts';
+import { keyLabelsFor } from '#lib/hotkeys/hotkeys.ts';
+import { emptyTrigger, type TrackTrigger } from '#lib/triggers/trigger.ts';
+import type { TrackVisibility } from '#lib/audio/boardConfig.ts';
 
 /**
  * АДМІНІСТРАТОР НА ПУЛЬТІ: те саме вікно налаштувань, інший шлях до файлу.

@@ -2,14 +2,14 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { IconBoard, IconGrid, IconPhone, IconTrash } from '$lib/config/icons';
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { forgetBoard, kindOf, listBoards, type SavedBoard } from '$lib/board/myBoards';
-	import { boardSession, toActive } from '$lib/board/session.svelte';
-	import { sweepOwnExpiredBoards } from '$lib/board/sweepBoards';
-	import { settings } from '$lib/settings/settings.svelte';
-	import { startNotice, type StartNotice } from '$lib/settings/startPage.svelte';
-	import { IconWarning } from '$lib/config/icons';
+	import { IconBoard, IconGrid, IconPhone, IconTrash } from '#lib/config/icons.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { forgetBoard, kindOf, listBoards, type SavedBoard } from '#lib/board/myBoards.ts';
+	import { boardSession, toActive } from '#lib/board/session.svelte.ts';
+	import { sweepOwnExpiredBoards } from '#lib/board/sweepBoards.ts';
+	import { settings } from '#lib/settings/settings.svelte.ts';
+	import { startNotice, type StartNotice } from '#lib/settings/startPage.svelte.ts';
+	import { IconWarning } from '#lib/config/icons.ts';
 
 	let saved = $state<SavedBoard[]>([]);
 	/**
@@ -104,13 +104,13 @@
 			 * самому місцевому записі, який ми зараз зітремо.
 			 */
 			if (board.adminPassword) {
-				const { deriveAdminKey } = await import('$lib/board/boardPath');
-				const { closeChannel } = await import('$lib/net/admin');
+				const { deriveAdminKey } = await import('#lib/board/boardPath.ts');
+				const { closeChannel } = await import('#lib/net/admin.ts');
 				// Саме `key`, а не `id`: канал виведений з АДРЕСИ дошки.
 				await closeChannel(await deriveAdminKey(board.key, board.adminPassword));
 			}
 
-			const { deleteBoard } = await import('$lib/net/board');
+			const { deleteBoard } = await import('#lib/net/board.ts');
 			await deleteBoard(board.key);
 		} catch {
 			/*
@@ -206,13 +206,13 @@
 			і на першому екрані воно тільки заважає.
 		-->
 		<div class="choice">
-			<a class="choice__card" href={resolve('/create')} data-testid="go-create">
+			<a class="choice__card" href={resolve('create')} data-testid="go-create">
 				<IconBoard size={40} aria-hidden="true" />
 				<span class="choice__title">{t('entry.create')}</span>
 				<span class="choice__hint">{t('entry.createHint')}</span>
 			</a>
 
-			<a class="choice__card" href={resolve('/connect')} data-testid="go-connect">
+			<a class="choice__card" href={resolve('connect')} data-testid="go-connect">
 				<IconPhone size={40} aria-hidden="true" />
 				<span class="choice__title">{t('entry.connect')}</span>
 				<span class="choice__hint">{t('entry.connectHint')}</span>
@@ -239,11 +239,7 @@
 			<h2 class="menu__title">{t('info.lead')}</h2>
 
 			<div class="choice">
-				<a
-					class="choice__card"
-					href="{resolve('/create')}?kind=info"
-					data-testid="info-create-link"
-				>
+				<a class="choice__card" href="{resolve('create')}?kind=info" data-testid="info-create-link">
 					<IconGrid size={40} aria-hidden="true" />
 					<span class="choice__title">{t('info.create')}</span>
 					<span class="choice__hint">{t('info.createHint')}</span>
@@ -251,7 +247,7 @@
 
 				<a
 					class="choice__card"
-					href="{resolve('/connect')}?kind=info"
+					href="{resolve('connect')}?kind=info"
 					data-testid="info-connect-link"
 				>
 					<IconPhone size={40} aria-hidden="true" />

@@ -1,7 +1,7 @@
-import { boardPath } from '$lib/board/boardPath';
+import { boardPath } from '#lib/board/boardPath.ts';
 import { connect } from './firebase';
 import { MAX_SHEET, MAX_WHO } from './panelTypes';
-import type { BoardRole } from '$lib/board/myBoards';
+import type { BoardRole } from '#lib/board/myBoards.ts';
 
 /**
  * ПРИСУТНІСТЬ — усе, що тримається на `onDisconnect`, тобто на обіцянці, яку

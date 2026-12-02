@@ -1,4 +1,4 @@
-import type { PresenceMap } from '$lib/net/presence';
+import type { PresenceMap } from '#lib/net/presence.ts';
 import { PRESENCE_GRACE_MS } from './presenceLog';
 
 /**

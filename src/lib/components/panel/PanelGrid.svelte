@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { DEFAULT_LEVEL, type Panel, type PanelCommandType } from '$lib/net/panelTypes';
-	import { controlOf, layoutPanel, type Placed } from '$lib/panel/layout';
-	import { fitKeys } from '$lib/panel/fitKeys';
-	import { colorOf } from '$lib/config/trackColors';
-	import { attentionState } from '$lib/services/attention.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { DEFAULT_LEVEL, type Panel, type PanelCommandType } from '#lib/net/panelTypes.ts';
+	import { controlOf, layoutPanel, type Placed } from '#lib/panel/layout.ts';
+	import { fitKeys } from '#lib/panel/fitKeys.ts';
+	import { colorOf } from '#lib/config/trackColors.ts';
+	import { attentionState } from '#lib/services/attention.svelte.ts';
 
 	/**
 	 * СІТКА 3×5 — ОДНА НА ОБИДВА ЕКРАНИ.

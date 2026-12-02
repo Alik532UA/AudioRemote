@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import type { PanelVerdict } from '$lib/net/panelTypes';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import type { PanelVerdict } from '#lib/net/panelTypes.ts';
 
 	/**
 	 * ВІДПОВІДЬ ЗВУКОРЕЖИСЕРА — ЗВЕРХУ ЕКРАНА, і це не смак.

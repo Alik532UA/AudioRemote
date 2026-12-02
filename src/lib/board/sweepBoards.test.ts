@@ -50,9 +50,9 @@ vi.mock('./myBoards', () => ({
 	forgetBoard
 }));
 
-vi.mock('$lib/net/board', () => ({ readInfo, deleteBoard }));
-vi.mock('$lib/net/admin', () => ({ closeChannel }));
-vi.mock('$lib/services/breadcrumbs', () => ({ mark: () => {} }));
+vi.mock('#lib/net/board.ts', () => ({ readInfo, deleteBoard }));
+vi.mock('#lib/net/admin.ts', () => ({ closeChannel }));
+vi.mock('#lib/services/breadcrumbs.ts', () => ({ mark: () => {} }));
 
 const { deriveAdminKey } = await import('./boardPath');
 const { sweepOwnExpiredBoards } = await import('./sweepBoards');

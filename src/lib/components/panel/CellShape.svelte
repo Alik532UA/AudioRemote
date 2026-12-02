@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { t } from '$lib/i18n/i18n.svelte';
-	import { PANEL_COLS, PANEL_ROWS } from '$lib/net/panelTypes';
-	import type { Shape } from '$lib/panel/layout';
-	import NumberStepper from '$lib/components/ui/NumberStepper.svelte';
-	import Picker from '$lib/components/ui/Picker.svelte';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { PANEL_COLS, PANEL_ROWS } from '#lib/net/panelTypes.ts';
+	import type { Shape } from '#lib/panel/layout.ts';
+	import NumberStepper from '#lib/components/ui/NumberStepper.svelte';
+	import Picker from '#lib/components/ui/Picker.svelte';
 
 	/**
 	 * ФОРМА ВІДЖЕТА — окремим органом, бо вона вже не одне поле.
