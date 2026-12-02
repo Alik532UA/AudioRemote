@@ -130,11 +130,16 @@ setup('на дев-порті саме цей проєкт, і саме дев',
 			'Зняти залишок: netstat -ano | findstr :5194, потім taskkill /PID <pid> /F'
 	).toContain('name="application-name" content="AudioRemote"');
 
+	/*
+	 * У SvelteKit 3 `<meta http-equiv="content-security-policy">` генерується й у dev
+	 * для `ssr = false`, тож відрізняє дев-сервер від зібраного сайту маркер
+	 * `__sveltekit_dev` (та відсутність зібраних `_app/immutable/`-чанків).
+	 */
 	expect(
-		/<meta[^>]+http-equiv="content-security-policy"/i.test(html),
+		/__sveltekit_dev\b/.test(html) && !/_app\/immutable\//.test(html),
 		'на дев-порті ЗБІРКА, а не дев-сервер: конфіг Firebase у ній запечений, ' +
 			'тож проби пішли б у справжню базу школи, а не в емулятор'
-	).toBe(false);
+	).toBe(true);
 
 	const stamp = await request.get('./app-version.json');
 	expect(stamp.ok(), 'дев-порт не віддає app-version.json — це не наш клон').toBeTruthy();

@@ -86,7 +86,7 @@ describe('залежності (DEPENDENCIES-v9)', () => {
 		);
 	});
 
-	it('аудит прод-залежностей є кроком CI', () => {
+	it('аудит залежностей є кроком CI через обгортку', () => {
 		const workflows = readdirSync(join(ROOT, '.github/workflows'))
 			.filter((file) => /\.ya?ml$/.test(file))
 			.map((file) => read(join('.github/workflows', file)))
@@ -95,12 +95,9 @@ describe('залежності (DEPENDENCIES-v9)', () => {
 			.filter((line) => !/^\s*#/.test(line))
 			.join('\n');
 
-		expect(/run:\s*npm audit/.test(workflows), 'у workflow немає кроку npm audit').toBe(true);
-		expect(
-			/npm audit[^\n]*--omit=dev/.test(workflows),
-			'аудит без --omit=dev червонітиме на інструментах, які в браузер не їдуть, ' +
-				'і його вимкнуть разом із прод-залежностями'
-		).toBe(true);
+		expect(/run:\s*npm run audit:ci/.test(workflows), 'у workflow немає кроку npm run audit:ci').toBe(true);
+		const wrapper = read('scripts/check-audit.mjs');
+		expect(wrapper, 'обгортка аудиту не знайдена або не містить поріг high/critical').toMatch(/'high',\s*'critical'/);
 	});
 
 	it('дії GitHub беруться за мажором, а не за гілкою', () => {

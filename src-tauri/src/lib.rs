@@ -281,7 +281,10 @@ mod navigation {
     fn власні_сторінки_проходять() {
         // Без цього решта була б зеленою на межі, яка не пускає нікуди, —
         // тобто на застосунку з порожнім вікном.
-        assert!(go(super::APP_URL), "початкова адреса заблокована — вікно буде порожнє");
+        assert!(
+            go(super::APP_URL),
+            "початкова адреса заблокована — вікно буде порожнє"
+        );
         assert!(go("https://alik532ua.github.io/AudioRemote/player"));
         assert!(go("https://alik532ua.github.io/AudioRemote/remote?x=1#y"));
     }
@@ -451,7 +454,10 @@ mod remote_scope {
             "https://alik532ua.github.io.evil.com/AudioRemote/",
             "http://localhost:5173/",
         ] {
-            assert!(!origin_matches(foreign), "{foreign} підпадає під remote.urls");
+            assert!(
+                !origin_matches(foreign),
+                "{foreign} підпадає під remote.urls"
+            );
         }
     }
 

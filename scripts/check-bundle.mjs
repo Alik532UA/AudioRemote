@@ -58,13 +58,15 @@
  * інший код разом і приїжджає динамічним імпортом рівно тоді, коли відкривають
  * дошку. Один статичний імпорт заради зручності перетворює перший екран із
  * двома кнопками на півмегабайта — і в коді це виглядає як звичайний рядок.
+ * Перебазування 132 → 136 (2026-12-02): перехід на SvelteKit 3 + Vite 8 (Rolldown)
+ * дав замір 133.6 КБ на player.html.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 /** Стеля в КБ gzip на КОД однієї сторінки — скрипти разом зі стилями. */
-const CODE_KB = 132;
+const CODE_KB = 136;
 
 const BUILD = process.argv[2] ?? 'build';
 
