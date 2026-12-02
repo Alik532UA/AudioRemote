@@ -2,7 +2,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { DEFAULT_LEVEL, type Panel, type PanelCommandType } from '#lib/net/panelTypes.ts';
 	import { controlOf, layoutPanel, type Placed } from '#lib/panel/layout.ts';
-	import { fitKeys } from '#lib/panel/fitKeys.ts';
+	import { fitKeys, glow } from '#lib/panel/fitKeys.ts';
 	import { colorOf } from '#lib/config/trackColors.ts';
 	import { attentionState } from '#lib/services/attention.svelte.ts';
 
@@ -113,35 +113,6 @@
 	 * `3|press|1` збігався б із `3|press|11`, і спалахувала б чужа кнопка.
 	 */
 	const fire = (control: string) => (hot?.startsWith(`${control}#`) ? hot : '');
-
-	/**
-	 * СПАЛАХ НА НАТИСНУТІЙ КНОПЦІ — і чому його перезапускає JavaScript.
-	 *
-	 * Сам спалах — це CSS: клас `key--hot` вмикає такт, який за п'ять секунд
-	 * гасне до власного кольору кнопки. Але клас НЕ ПЕРЕЗАПУСКАЄ такт: та сама
-	 * кнопка двічі поспіль лишає його ввімкненим, браузер не бачить зміни, і
-	 * друге натискання не показує нічого. Тому тут класичний прийом: інлайновий
-	 * `animation: none`, змушене перемальовування, зняття інлайну — після цього
-	 * такт починається спочатку.
-	 *
-	 * Ім'я такту звідси НЕ називається навмисно: Svelte перейменовує `@keyframes`
-	 * під хеш компонента, і будь-яке ім'я в JS розійшлося б зі стилями на
-	 * першій же збірці.
-	 */
-	function glow(node: HTMLElement, mark: string) {
-		let seen = mark;
-		return {
-			update(next: string) {
-				if (next === seen) return;
-				seen = next;
-				if (!next) return;
-
-				node.style.animation = 'none';
-				void node.offsetWidth;
-				node.style.animation = '';
-			}
-		};
-	}
 </script>
 
 <!--
@@ -215,8 +186,10 @@
 								style={keyStyle(own, glowHex, button.hidden)}
 								use:glow={mark}
 								onclick={() => press(key, 'press', index)}
-								data-testid="panel-press-{key}-{index}-btn">{button.label}</button
+								data-testid="panel-press-{key}-{index}-btn"
 							>
+								{button.label}
+							</button>
 						{/each}
 					</div>
 				{:else if cell.kind === 'slider'}
@@ -241,8 +214,10 @@
 							style={keyStyle(null, glowHex)}
 							use:glow={up}
 							onclick={() => press(key, 'bump', step)}
-							data-testid="panel-up-{key}-btn">{t('panel.up')}</button
+							data-testid="panel-up-{key}-btn"
 						>
+							{t('panel.up')}
+						</button>
 						<output class="cell__value mono" data-testid="panel-level-{key}-value">{level}</output>
 						<button
 							class="key"
@@ -253,8 +228,10 @@
 							style={keyStyle(null, glowHex)}
 							use:glow={down}
 							onclick={() => press(key, 'bump', -step)}
-							data-testid="panel-down-{key}-btn">{t('panel.down')}</button
+							data-testid="panel-down-{key}-btn"
 						>
+							{t('panel.down')}
+						</button>
 					</div>
 				{:else}
 					{@const on = flags[key] === true}
@@ -271,8 +248,10 @@
 							style={keyStyle(null, glowHex)}
 							use:glow={mark}
 							onclick={() => press(key, 'toggle')}
-							data-testid="panel-toggle-{key}-btn">{on ? t('panel.on') : t('panel.off')}</button
+							data-testid="panel-toggle-{key}-btn"
 						>
+							{on ? t('panel.on') : t('panel.off')}
+						</button>
 					</div>
 				{/if}
 			</div>

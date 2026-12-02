@@ -100,9 +100,9 @@
 	-->
 	<p class="field__hints" aria-live="polite">
 		{#if capsLock}
-			<span class="field__hint field__hint--warn" data-testid="{id}-caps"
-				>{t('field.capsLock')}</span
-			>
+			<span class="field__hint field__hint--warn" data-testid="{id}-caps">
+				{t('field.capsLock')}
+			</span>
 		{/if}
 		{#if looksLatin}
 			<span class="field__hint" data-testid="{id}-layout">{t('field.layout')}</span>

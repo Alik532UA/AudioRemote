@@ -177,8 +177,9 @@
 
 			{#if boardChoiceShown}
 				<div class="field">
-					<span class="field__label" id="settings-board-label">{t('settings.startBoardTitle')}</span
-					>
+					<span class="field__label" id="settings-board-label">
+						{t('settings.startBoardTitle')}
+					</span>
 					<Picker
 						labelledby="settings-board-label"
 						value={settings.startBoard}

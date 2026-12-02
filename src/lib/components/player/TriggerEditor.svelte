@@ -190,8 +190,7 @@
 					spellcheck="false"
 					placeholder="Authorization: Bearer …"
 					bind:value={headersText}
-					data-testid="trigger-headers"
-				></textarea>
+					data-testid="trigger-headers"></textarea>
 				<p class="muted">{t('trigger.headersHint')}</p>
 			</div>
 		{/if}

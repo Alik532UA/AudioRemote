@@ -110,3 +110,23 @@ export function fitKeys(node: HTMLElement, labels: string) {
 		}
 	};
 }
+
+/**
+ * СПАЛАХ НА НАТИСНУТІЙ КНОПЦІ — перезапуск CSS-такту без перепризначення класу.
+ * Ім'я такту тут не називається навмисно: Svelte перейменовує `@keyframes`
+ * під хеш компонента.
+ */
+export function glow(node: HTMLElement, mark: string) {
+	let seen = mark;
+	return {
+		update(next: string) {
+			if (next === seen) return;
+			seen = next;
+			if (!next) return;
+
+			node.style.animation = 'none';
+			void node.offsetWidth;
+			node.style.animation = '';
+		}
+	};
+}

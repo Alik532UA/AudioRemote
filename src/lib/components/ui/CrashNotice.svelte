@@ -29,9 +29,9 @@
 	<p class="crash__hint">{t('error.crashHint')}</p>
 
 	<div class="crash__actions">
-		<button class="btn btn--primary" type="button" onclick={onretry} data-testid="crash-retry"
-			>{t('error.retry')}</button
-		>
+		<button class="btn btn--primary" type="button" onclick={onretry} data-testid="crash-retry">
+			{t('error.retry')}
+		</button>
 
 		<a class="btn" href={resolve('menu')} data-testid="crash-to-menu">{t('error.toMenu')}</a>
 	</div>

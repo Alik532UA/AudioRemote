@@ -36,9 +36,9 @@
 >
 	<p class="beta__text" data-testid="beta-check-{tid}-text">
 		<span class="beta__no">{number}.</span>
-		<span class="beta__cat" data-testid="beta-check-{tid}-category-text"
-			>{check.category[lang]}</span
-		>
+		<span class="beta__cat" data-testid="beta-check-{tid}-category-text">
+			{check.category[lang]}
+		</span>
 		{check.text[lang]}
 	</p>
 

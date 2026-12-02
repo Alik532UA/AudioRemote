@@ -87,6 +87,7 @@
 		leaveConfirmed = true;
 		const target = leaveTo;
 		leaveTo = null;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- адреса вже зібрана з базовим шляхом із navigation.to.url
 		if (target) void goto(target);
 	}
 

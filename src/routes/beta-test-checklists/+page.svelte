@@ -158,14 +158,14 @@
 			)}
 		</p>
 		<p class="beta__meta">
-			<span data-testid="beta-progress-value"
-				>{say('Зроблено', 'Done')}: {betaMarks.done}/{betaMarks.total}</span
-			>
+			<span data-testid="beta-progress-value">
+				{say('Зроблено', 'Done')}: {betaMarks.done}/{betaMarks.total}
+			</span>
 			<span class="mono" data-testid="beta-version-text">{VERSION}</span>
 
-			<a class="beta__link" href={resolve('menu')} data-testid="beta-home-link"
-				>{say('На головну', 'Home')}</a
-			>
+			<a class="beta__link" href={resolve('menu')} data-testid="beta-home-link">
+				{say('На головну', 'Home')}
+			</a>
 		</p>
 	</header>
 
@@ -180,9 +180,9 @@
 				data-testid="beta-tab-{item.id}-btn"
 			>
 				{item.title[lang]}
-				<span class="beta__count" data-testid="beta-tab-{item.id}-progress-text"
-					>{betaMarks.doneIn(item)}/{item.checks.length}</span
-				>
+				<span class="beta__count" data-testid="beta-tab-{item.id}-progress-text">
+					{betaMarks.doneIn(item)}/{item.checks.length}
+				</span>
 			</button>
 		{/each}
 	</nav>
@@ -193,8 +193,10 @@
 			<a
 				class="beta__link mono"
 				href={resolve(route)}
-				data-testid="beta-screen-{tidOf(route.slice(1) || 'root')}-link">{route}</a
+				data-testid="beta-screen-{tidOf(route.slice(1) || 'root')}-link"
 			>
+				{route}
+			</a>
 		{/each}
 	</p>
 
