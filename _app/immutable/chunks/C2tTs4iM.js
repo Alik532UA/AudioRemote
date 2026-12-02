@@ -1,0 +1,1 @@
+import"./B2ePt1ul.js";import{F as e,L as t,Z as n,_ as r,t as i}from"./DL3Lxg-7.js";var a=t(`<span class="eq svelte-13dd6gv" aria-hidden="true" data-testid="equalizer"><i class="svelte-13dd6gv"></i><i class="svelte-13dd6gv"></i><i class="svelte-13dd6gv"></i></span>`);function o(t,o){let s=i(o,`size`,3,16);var c=a();n(()=>r(c,`--eq-size: ${s()??``}px`)),e(t,c)}export{o as t};

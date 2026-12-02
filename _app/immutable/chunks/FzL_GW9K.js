@@ -1,0 +1,1 @@
+import"./B2ePt1ul.js";import{n as e,r as t}from"./DL3Lxg-7.js";import{t as n}from"./HkkDZvYH.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=e(a,r),s={name:`smartphone`,size:24,node:[[`rect`,{width:`14`,height:`20`,x:`5`,y:`2`,rx:`2`,ry:`2`}],[`path`,{d:`M12 18h.01`}]]};n(i,t(()=>o,{get icon(){return s}}))}export{i as t};

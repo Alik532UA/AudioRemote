@@ -1,0 +1,2 @@
+import{i as e,l as t}from"./CogXKgsR.js";var n=`trail`,r=`trail.prev`,i=Date.now();function a(r){try{let a=e(n,[]);a.push({at:Date.now()-i,step:r}),t(n,a.slice(-30))}catch{}}function o(){try{let i=e(n,[]);i.length>0&&t(r,i),t(n,[])}catch{}}var s=()=>e(n,[]),c=()=>e(r,[]);function l(){let e=(e,t)=>t.length===0?[]:[e,...t.map(e=>`  +${e.at}ms  ${e.step}`)];return[`AudioRemote 0.0.252`,navigator.userAgent,...e(`— попередній сеанс (обривається там, де впало) —`,c()),...e(`— цей сеанс —`,s())].join(`
+`)}export{o as n,l as r,a as t};

@@ -1,0 +1,1 @@
+import{W as e,ct as t,st as n}from"./DL3Lxg-7.js";import{c as r,r as i}from"./CogXKgsR.js";var a=[`both`,`main`,`log`],o=`view.info`,s=e=>a.includes(e),c=new class{#e=t(`both`);get view(){return e(this.#e)}set view(e){n(this.#e,e,!0)}init(){let e=i(o);s(e)&&(this.view=e)}set(e){this.view=e,r(o,e)}};export{c as n,a as t};

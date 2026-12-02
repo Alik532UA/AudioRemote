@@ -1,0 +1,1 @@
+import{invoke as e}from"./DLU9e1nn.js";async function t(){await e(`plugin:process|restart`)}export{t as relaunch};
