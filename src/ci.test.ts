@@ -239,10 +239,11 @@ describe('CI (CI-CD-AND-TOOLS-v9 § 1)', () => {
 	 * тобто бампнути дію не подивившись стає неможливо.
 	 */
 	const VERIFIED_ACTIONS: Readonly<Record<string, string>> = {
-		// Прочитано з action.yml кожного мажора 2026-09-20; усі чотири — node24.
-		'actions/checkout': 'v5',
-		'actions/setup-node': 'v5',
+		// Прочитано з action.yml кожного мажора 2026-09-20; усі — node24.
+		'actions/checkout': 'v7',
+		'actions/setup-node': 'v7',
 		'actions/setup-java': 'v5',
+		'actions/github-script': 'v8',
 		'peaceiris/actions-gh-pages': 'v4',
 		/*
 		 * Додані з `release.yml` (випуск застосунку для компʼютера). Прочитано
@@ -402,7 +403,7 @@ describe('CI (CI-CD-AND-TOOLS-v9 § 1)', () => {
 		 * сюди руками, а не щоб він тихо випав із перевірки.
 		 */
 		const GATE =
-			/npm audit|npm run check|npm run lint|npm test\b|npm run build|prettier --check|git diff --exit-code/;
+			/npm run audit:ci|npm run check|npm run lint|npm test\b|npm run build|prettier --check|git diff --exit-code/;
 
 		/** Кроки з побічним ефектом — саме їм `!cancelled()` протипоказаний. */
 		const SIDE_EFFECT = /actions-gh-pages|upload-pages-artifact|deploy-pages|firebase-tools/;

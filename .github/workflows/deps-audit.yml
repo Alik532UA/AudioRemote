@@ -1,0 +1,67 @@
+name: Dependencies Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tools/**/package.json'
+      - 'tools/**/package-lock.json'
+      - '.github/workflows/deps-audit.yml'
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tools/**/package.json'
+      - 'tools/**/package-lock.json'
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - id: install
+        run: npm ci --ignore-scripts
+      - name: Audit dependencies
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run audit:ci
+      - name: Check outdated packages (advisory)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          node -e "import('node:child_process').then(({ spawnSync }) => { const r = spawnSync('npm', ['outdated'], { shell: true, encoding: 'utf8' }); process.stdout.write(r.stdout || 'All packages are up to date.\n'); })"
+
+  notify:
+    needs: audit
+    if: ${{ failure() && (github.event_name == 'schedule' || github.event_name == 'push') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const title = 'Dependencies audit is failing';
+            const body = `${context.sha.slice(0, 7)}: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', per_page: 100 });
+            const known = open.find((issue) => issue.title === title && !issue.pull_request);
+            if (known) await github.rest.issues.createComment({ owner, repo, issue_number: known.number, body });
+            else await github.rest.issues.create({ owner, repo, title, body });

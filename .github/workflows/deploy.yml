@@ -42,9 +42,9 @@ jobs:
       contents: read
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -93,9 +93,9 @@ jobs:
     env:
       SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
@@ -164,9 +164,9 @@ jobs:
       contents: write
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -217,21 +217,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run check:coverage
 
-      # АУДИТ САМЕ ПРОД-ЗАЛЕЖНОСТЕЙ, а не всіх.
-      #
-      # `--omit=dev` тут не послаблення, а умова того, щоб крок узагалі лишився
-      # ввімкненим: у браузер відвідувача їде лише те, що в `dependencies`, а
-      # інструменти збірки дають потік low-порушень, через які гейт швидко
-      # починають ігнорувати, а потім і вимикають. Поріг `high`: критичне й
-      # високе зупиняє деплой, решта лишається в Dependabot-PR
-      # (DEPENDENCIES-v9 § 3).
-      - name: Аудит прод-залежностей
-        if: ${{ !cancelled() }}
-        run: npm audit --omit=dev --audit-level=high
-
       # БАЗОВИЙ ШЛЯХ ЗАДАЄТЬСЯ ТУТ, А НЕ В КОНФІГУ.
       #
-      # `svelte.config.js` читає `BASE_PATH` і лише за її відсутності бере
+      # `vite.config.ts` читає `BASE_PATH` і лише за її відсутності бере
       # `/AudioRemote`. Переїзд на власний домен коштуватиме зміни цього рядка,
       # а не пошуку константи по коду.
       #
