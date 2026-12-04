@@ -17,7 +17,6 @@
 	import { IconBack, IconMenu, IconSettings } from '#lib/config/icons.ts';
 	import { mark, rotate } from '#lib/services/breadcrumbs.ts';
 	import { logCrashes } from '#lib/services/crashLog.ts';
-	import { purgeLegacyHandles } from '#lib/audio/localSource.ts';
 	import BoardSheet from '#lib/components/ui/BoardSheet.svelte';
 	import CrashNotice from '#lib/components/ui/CrashNotice.svelte';
 	import SettingsDialog from '#lib/components/settings/SettingsDialog.svelte';
@@ -188,7 +187,6 @@
 		 * користувався застосунком, вона лежить зарядженою. Видалення читанням не
 		 * є й проходить безпечно.
 		 */
-		purgeLegacyHandles();
 
 		// Обидва читають сховище й `window`, тож лише після монтування.
 		/*

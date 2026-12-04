@@ -125,8 +125,8 @@ const FACTS: Fact[] = [
 	{
 		what: 'префікс localStorage',
 		from: 'src/lib/services/storage.ts',
-		real: /const PREFIX = '([^']+)'/.exec(read('src/lib/services/storage.ts'))?.[1] ?? '',
-		inDoc: /Префікс `localStorage` *\| `([^`]+)`/g
+		real: /const PROJECT_PREFIX = '([^']+)'/.exec(read('src/lib/services/storage.ts'))?.[1] ?? '',
+		inDoc: /Префікс `localStorage` *\| prod `([^`]+)`/g
 	},
 	{
 		what: 'ключ sessionStorage',

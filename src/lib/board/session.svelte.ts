@@ -14,7 +14,7 @@ import type { BoardKind, BoardRole, SavedBoard } from './myBoards';
  * переживає перезавантаження вкладки (саме цього й бракувало б найбільше) і
  * зникає разом із нею.
  */
-const SESSION_KEY = 'audioremote_active';
+const SESSION_KEY = 'active';
 
 export interface ActiveBoard {
 	key: string;

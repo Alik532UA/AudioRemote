@@ -48,6 +48,11 @@
 		<meta name="application-name" content="AudioRemote" />
 		<meta name="color-scheme" content="light dark" />
 		<meta name="theme-color" content="#222222" />
+		<meta
+			name="theme-first-frame"
+			content="audioremote_theme"
+			data-dev-key="audioremote-dev_theme"
+		/>
 
 		%sveltekit.head%
 
@@ -114,11 +119,13 @@
 			// зовсім — за нього відповідають правила вище.
 			(function () {
 				try {
-					var theme = localStorage.getItem('audioremote_theme');
+					var themeMeta = document.querySelector('meta[name="theme-first-frame"]');
+					var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '::1';
+					var themeKey = themeMeta && (isLocal ? themeMeta.getAttribute('data-dev-key') || themeMeta.content : themeMeta.content);
+					var theme = themeKey ? localStorage.getItem(themeKey) : null;
 					if (theme === 'light' || theme === 'dark') {
 						document.documentElement.setAttribute('data-theme', theme);
 					} else {
-						var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 						var isPreview = location.port === '4173';
 						if (isLocal && !isPreview) {
 							document.documentElement.setAttribute('data-theme', 'dark');

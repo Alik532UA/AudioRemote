@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { wipeOwnState } from './resetService';
-import { PREFIX } from './storage';
+import { PREFIX, writeSessionItem } from './storage';
 import { memoryStorage } from '../../gates/storage';
 
 /**
@@ -11,7 +11,7 @@ import { memoryStorage } from '../../gates/storage';
  *
  * ## Чого не прибиралося
  *
- * `sessionStorage`. У ньому лежить рівно один запис — `audioremote_active`, —
+ * `sessionStorage`. У ньому лежить рівно один запис — `${PREFIX}active`, —
  * і це ВІДКРИТА ЗАРАЗ дошка разом з обома паролями. Скидання не закриває
  * вкладку, воно перезавантажує ту саму; сховище вкладки перезавантаження
  * переживає. Тобто єдиний вихід зі зламаного стану повертав рівно в той стан,
@@ -70,16 +70,17 @@ describe('аварійне скидання', () => {
 
 	it('ключ відкритої дошки справді має префікс, за яким його й прибирають', () => {
 		/*
-		 * Прибирання йде ЗА ПРЕФІКСОМ, тож воно порожнє рівно доти, доки ключі
-		 * його носять. `session.svelte.ts` пише свій літералом — цього вимагає
-		 * `docs-facts`, який звіряє його з PROJECT-CONTEXT.md, — тобто розійтися
-		 * зі сховищем він може мовчки й без жодного червоного гейта.
+		 * Прибирання йде ЗА ПРЕФІКСОМ, тож ключі мають бути в тому самому
+		 * namespace, який фасад використовує для запису. `SESSION_KEY` — suffix;
+		 * фасад додає до нього environment-specific prefix.
 		 */
 		const source = readFileSync('src/lib/board/session.svelte.ts', 'utf8');
 		const key = /const SESSION_KEY = '([^']+)'/.exec(source)?.[1];
 
 		expect(key, 'ключ сеансу не знайдено — перевірка дивиться не туди').toBeDefined();
-		expect(key?.startsWith(PREFIX), `${key} не починається з ${PREFIX}`).toBe(true);
+		expect(key).toBe('active');
+		writeSessionItem(key!, 'board');
+		expect(window.sessionStorage.getItem(`${PREFIX}${key}`)).toBe('board');
 	});
 
 	it('не чіпає сусідні проєкти на тому самому origin', async () => {

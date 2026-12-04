@@ -128,5 +128,37 @@ export default ts.config(
 	{
 		files: ['scripts/**/*.mjs', '*.config.js'],
 		languageOptions: { globals: globals.node }
+	},
+	{
+		files: ['src/**/*.{js,ts,svelte}'],
+		rules: {
+			'no-restricted-globals': [
+				'error',
+				{ name: 'localStorage', message: 'STORAGE-NAMESPACE-v10: use the storage facade.' },
+				{ name: 'sessionStorage', message: 'STORAGE-NAMESPACE-v10: use the storage facade.' }
+			],
+			'no-restricted-properties': [
+				'error',
+				...['window', 'globalThis', 'self'].flatMap((object) => [
+					{ object, property: 'localStorage', message: 'STORAGE-NAMESPACE-v10: use the storage facade.' },
+					{ object, property: 'sessionStorage', message: 'STORAGE-NAMESPACE-v10: use the storage facade.' }
+				])
+			]
+		}
+	},
+	{
+		files: [
+			'src/lib/services/storage.ts',
+			'src/**/*.test.ts',
+			'src/**/*.spec.ts',
+			'src/**/*.test.js',
+			'src/**/*.spec.js',
+			'tests/**',
+			'e2e/**'
+		],
+		rules: {
+			'no-restricted-globals': 'off',
+			'no-restricted-properties': 'off'
+		}
 	}
 );

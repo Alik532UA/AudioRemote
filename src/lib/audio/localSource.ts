@@ -55,6 +55,10 @@ import { emptyConfig, readConfig, writeConfig, type BoardConfig } from './boardC
  * браузер. Вона лежить у `.private/` саме для того, щоб це можна було
  * перевірити одним запуском, а не здогадуватися.
  *
+ * Стара база лишається недоторканою: IndexedDB поділяється origin-ом, а
+ * видалення невідомої бази не є безпечною міграцією. Застосунок її більше не
+ * відкриває, тож непрочитані дескриптори не можуть валити сторінку.
+ *
  * ## Чому тека, а не окремі файли
  *
  * Один дозвіл замість сотні. Людина обирає теку раз за сеанс, і всі треки в
@@ -66,28 +70,6 @@ const MAX_DEPTH = 6;
 
 /** Стеля кількості треків. Більше — і бібліотека не влізе в один запис RTDB. */
 export const MAX_TRACKS = 2000;
-
-/** Назва бази, у якій дескриптори лежали доти. Тепер вона лише видаляється. */
-const LEGACY_DB = 'audioremote';
-
-/**
- * Прибрати отруєну базу.
- *
- * У того, хто вже користувався застосунком, у ній лежить дескриптор — і будь-яке
- * ЧИТАННЯ цього запису валить вкладку. Видалення бази читанням не є: воно
- * перевірене тією ж пробою й проходить без наслідків.
- *
- * Кличеться раз на завантаження застосунку. Якщо бази немає, виклик нічого не
- * робить і нічого не коштує.
- */
-export function purgeLegacyHandles(): void {
-	if (typeof indexedDB === 'undefined') return;
-	mark('purge:start');
-	const request = indexedDB.deleteDatabase(LEGACY_DB);
-	request.onsuccess = () => mark('purge:done');
-	request.onerror = () => mark('purge:error');
-	request.onblocked = () => mark('purge:blocked');
-}
 
 export class LocalFolderSource implements AudioSource {
 	/**

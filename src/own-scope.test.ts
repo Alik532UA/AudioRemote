@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { isOwnCacheName } from '#lib/services/ownScope.ts';
+import { PREFIX } from '#lib/services/storage.ts';
 
 /**
  * МЕЖА «СВОЄ / ЧУЖЕ» НА СПІЛЬНОМУ ORIGIN — і чому перевірок тут ДВІ, а не одна.
@@ -86,6 +87,14 @@ describe('межа «своє / чуже» (STORAGE-NAMESPACE)', () => {
 		);
 	});
 
+	it('не видаляє бази IndexedDB без префікса', () => {
+		const strays = files
+			.filter((file) => file.code.includes('indexedDB.deleteDatabase('))
+			.map((file) => file.path);
+
+		expect(strays, `небезпечне видалення баз origin: ${strays.join(', ')}`).toEqual([]);
+	});
+
 	it('clear() не вживається в жодному зі сховищ', () => {
 		/*
 		 * Origin спільний: `clear()` витирає дані сусідніх проєктів. Своє
@@ -113,8 +122,8 @@ describe('правило «свій кеш» збігається з імена�
 		// Саме так називає кеші workbox: prefix-cacheName-suffix, де suffix це scope.
 		expect(isOwnCacheName(`workbox-precache-v2-${SCOPE}`, SCOPE)).toBe(true);
 		expect(isOwnCacheName(`workbox-runtime-${SCOPE}`, SCOPE)).toBe(true);
-		// І власний префікс — на випадок кеша, який застосунок назве сам.
-		expect(isOwnCacheName('audioremote_tracks', SCOPE)).toBe(true);
+		// І власний версійований кеш за схемою STORAGE-NAMESPACE-v10.
+		expect(isOwnCacheName(`${PREFIX}cache-tracks-v1`, SCOPE)).toBe(true);
 	});
 
 	it('чуже — не чіпає', () => {
@@ -126,6 +135,10 @@ describe('правило «свій кеш» збігається з імена�
 		]) {
 			expect(isOwnCacheName(foreign, SCOPE), `${foreign} вважається своїм`).toBe(false);
 		}
+	});
+
+	it('власні кеші іншого призначення не чистить', () => {
+		expect(isOwnCacheName(`${PREFIX}images`, SCOPE)).toBe(false);
 	});
 
 	it('сусід із довшою назвою під нашим шляхом — не наш', () => {

@@ -6,7 +6,7 @@
  * Застосунок живе на `alik532ua.github.io/AudioRemote/`, тобто ділить origin із
  * рештою проєктів автора. Спільний origin означає спільний `localStorage`: ключ
  * без префікса перетинається з чужим, а `localStorage.clear()` у сусіда стирає
- * наші дані (STORAGE-NAMESPACE-v9). Префікс лишається й після переїзду на
+ * наші дані (STORAGE-NAMESPACE-v10). Префікс лишається й після переїзду на
  * власний домен — переїхати можна й назад.
  *
  * Те саме слово в слово стосується `sessionStorage`: «сеансовий» він за
@@ -22,7 +22,13 @@
  * означають «значення немає», а не «застосунок зламався».
  */
 
-export const PREFIX = 'audioremote_';
+export const PROJECT_PREFIX = 'audioremote_';
+export function storagePrefixFor(environment: string): string {
+	return environment === 'prod' ? PROJECT_PREFIX : `${PROJECT_PREFIX.slice(0, -1)}-${environment}_`;
+}
+
+const ENV = import.meta.env.VITE_ENV ?? (import.meta.env.DEV ? 'dev' : 'prod');
+export const PREFIX = storagePrefixFor(ENV);
 
 const store = (): Storage | null => {
 	try {
@@ -52,11 +58,15 @@ export function readItem(key: string): string | null {
 	}
 }
 
-export function writeItem(key: string, value: string): void {
+export function writeItem(key: string, value: string): boolean {
 	try {
-		store()?.setItem(toKey(key), value);
+		const target = store();
+		if (!target) return false;
+		target.setItem(toKey(key), value);
+		return true;
 	} catch {
 		/* приватний режим або переповнена квота — не привід ламати екран */
+		return false;
 	}
 }
 
@@ -76,11 +86,15 @@ export function readSessionItem(key: string): string | null {
 	}
 }
 
-export function writeSessionItem(key: string, value: string): void {
+export function writeSessionItem(key: string, value: string): boolean {
 	try {
-		sessionStore()?.setItem(toKey(key), value);
+		const target = sessionStore();
+		if (!target) return false;
+		target.setItem(toKey(key), value);
+		return true;
 	} catch {
 		/* приватний режим або переповнена квота */
+		return false;
 	}
 }
 
@@ -137,32 +151,60 @@ export const clearOwnSession = (): number => sweep(sessionStore());
  * Прибирається навмисно: інакше один зіпсований запис ламав би той самий екран
  * при кожному відкритті, і людина не мала б способу з цього вийти.
  */
-export function readJson<T>(key: string, fallback: T): T {
+export function readJson<T>(
+	key: string,
+	fallback: T,
+	isValid?: (value: unknown) => value is T
+): T {
 	const raw = readItem(key);
 	if (raw === null) return fallback;
 	try {
-		return JSON.parse(raw) as T;
+		const value: unknown = JSON.parse(raw);
+		if (isValid && !isValid(value)) {
+			removeItem(key);
+			return fallback;
+		}
+		return value as T;
 	} catch {
 		removeItem(key);
 		return fallback;
 	}
 }
 
-export function writeJson(key: string, value: unknown): void {
-	writeItem(key, JSON.stringify(value));
+export function writeJson(key: string, value: unknown): boolean {
+	try {
+		const serialized = JSON.stringify(value);
+		return typeof serialized === 'string' && writeItem(key, serialized);
+	} catch {
+		return false;
+	}
 }
 
-export function readSessionJson<T>(key: string, fallback: T): T {
+export function readSessionJson<T>(
+	key: string,
+	fallback: T,
+	isValid?: (value: unknown) => value is T
+): T {
 	const raw = readSessionItem(key);
 	if (raw === null) return fallback;
 	try {
-		return JSON.parse(raw) as T;
+		const value: unknown = JSON.parse(raw);
+		if (isValid && !isValid(value)) {
+			removeSessionItem(key);
+			return fallback;
+		}
+		return value as T;
 	} catch {
 		removeSessionItem(key);
 		return fallback;
 	}
 }
 
-export function writeSessionJson(key: string, value: unknown): void {
-	writeSessionItem(key, JSON.stringify(value));
+export function writeSessionJson(key: string, value: unknown): boolean {
+	try {
+		const serialized = JSON.stringify(value);
+		return typeof serialized === 'string' && writeSessionItem(key, serialized);
+	} catch {
+		return false;
+	}
 }

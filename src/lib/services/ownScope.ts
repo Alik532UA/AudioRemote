@@ -1,4 +1,5 @@
 import { resolve } from '$app/paths';
+import { PREFIX } from './storage';
 
 /**
  * МЕЖА «СВОЄ / ЧУЖЕ» НА СПІЛЬНОМУ ORIGIN.
@@ -50,7 +51,7 @@ export async function unregisterOwnServiceWorkers(): Promise<number> {
  * передкеш робить воркер із `vite-plugin-pwa`. Ознака лишається для залишків
  * від старих збірок і на випадок власного кеша в майбутньому.
  */
-const OWN_CACHE_PREFIX = 'audioremote_';
+const OWN_CACHE_PREFIX = `${PREFIX}cache-`;
 
 /**
  * Імена кешів цього застосунку — за ДВОМА ознаками, і робоча тут ДРУГА.

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStorage } from '../../gates/storage';
 import {
+	PROJECT_PREFIX,
 	PREFIX,
+	storagePrefixFor,
 	clearOwn,
 	clearOwnSession,
 	readItem,
@@ -30,17 +32,26 @@ describe('storage facade (STORAGE-NAMESPACE-v10)', () => {
 	});
 
 	it('uses correct unique prefix ending in underscore', () => {
-		expect(PREFIX).toBe('audioremote_');
+		const prod = storagePrefixFor('prod');
+		const dev = storagePrefixFor('dev');
+
+		expect(PROJECT_PREFIX).toBe('audioremote_');
+		expect(prod).toBe(PROJECT_PREFIX);
+		expect(dev).toBe('audioremote-dev_');
+		expect(dev.startsWith(prod)).toBe(false);
+		expect(PREFIX).toBe(
+			storagePrefixFor(import.meta.env.VITE_ENV ?? (import.meta.env.DEV ? 'dev' : 'prod'))
+		);
 		expect(PREFIX.endsWith('_')).toBe(true);
 	});
 
 	it('automatically namespaces written keys', () => {
 		writeItem('theme', 'dark');
-		expect(memLocal.getItem('audioremote_theme')).toBe('dark');
+		expect(memLocal.getItem(`${PREFIX}theme`)).toBe('dark');
 		expect(readItem('theme')).toBe('dark');
 
 		writeSessionItem('tab', '1');
-		expect(memSession.getItem('audioremote_tab')).toBe('1');
+		expect(memSession.getItem(`${PREFIX}tab`)).toBe('1');
 		expect(readSessionItem('tab')).toBe('1');
 	});
 
@@ -87,13 +98,34 @@ describe('storage facade (STORAGE-NAMESPACE-v10)', () => {
 		expect(readJson('profile', { volume: 0, mute: true })).toEqual({ volume: 75, mute: false });
 
 		// Broken json falls back and removes invalid key
-		memLocal.setItem('audioremote_corrupted', 'invalid json{');
+		memLocal.setItem(`${PREFIX}corrupted`, 'invalid json{');
 		expect(readJson('corrupted', 'fallback')).toBe('fallback');
-		expect(memLocal.getItem('audioremote_corrupted')).toBeNull();
+		expect(memLocal.getItem(`${PREFIX}corrupted`)).toBeNull();
 
 		// Session JSON
 		writeSessionJson('session_info', { id: 123 });
 		expect(readSessionJson('session_info', null)).toEqual({ id: 123 });
+	});
+
+	it('reports write failures and does not throw on unserializable JSON', () => {
+		const cyclic: { self?: unknown } = {};
+		cyclic.self = cyclic;
+
+		expect(writeItem('ok', 'value')).toBe(true);
+		expect(writeJson('cyclic', cyclic)).toBe(false);
+		expect(writeSessionJson('cyclic', cyclic)).toBe(false);
+	});
+
+	it('treats a JSON value with the wrong shape as missing', () => {
+		memLocal.setItem(`${PREFIX}profile`, '{"volume":"loud"}');
+		const isProfile = (value: unknown): value is { volume: number } =>
+			typeof value === 'object' &&
+			value !== null &&
+			'volume' in value &&
+			typeof value.volume === 'number';
+
+		expect(readJson('profile', { volume: 0 }, isProfile)).toEqual({ volume: 0 });
+		expect(memLocal.getItem(`${PREFIX}profile`)).toBeNull();
 	});
 
 	it('does not throw when storage throws QuotaExceededError or SecurityError', () => {
