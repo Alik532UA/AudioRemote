@@ -100,6 +100,22 @@
 			covered: say('Покрито тестом', 'Covered by a test')
 		})[level];
 
+	const levelHint = (level: Coverage) =>
+		({
+			manual: say(
+				'Машина цього не побачить. Починайте звідси.',
+				'No machine can see this. Start here.'
+			),
+			testable: say(
+				'Тесту поки немає — це перелік того, що варто автоматизувати.',
+				'No test yet — this is the backlog worth automating.'
+			),
+			covered: say(
+				'Автотест уже дивиться це; поломка тут — дефект тесту, не просто баг.',
+				'An automated test already checks this; a failure here is a defect in the test.'
+			)
+		})[level];
+
 	async function copyReport() {
 		/*
 		 * У звіті: версія, час, `userAgent`, мова — і ТЕМА (§ 6.1).
@@ -162,6 +178,11 @@
 				{say('Зроблено', 'Done')}: {betaMarks.done}/{betaMarks.total}
 			</span>
 			<span class="mono" data-testid="beta-version-text">{VERSION}</span>
+			{#if betaMarks.staleCount > 0}
+				<span class="beta__stale-total" data-testid="beta-stale-total-badge">
+					{say('з інших версій', 'from other versions')}: {betaMarks.staleCount}
+				</span>
+			{/if}
 
 			<a class="beta__link" href={resolve('menu')} data-testid="beta-home-link">
 				{say('На головну', 'Home')}
@@ -200,11 +221,18 @@
 		{/each}
 	</p>
 
+	{#if tab.checks.length === 0}
+		<p class="card muted" data-testid="beta-empty-text">
+			{say('Тут поки нічого немає.', 'Nothing here yet.')}
+		</p>
+	{/if}
+
 	{#each LEVELS as level (level)}
 		{@const checks = byLevel(tab, level)}
 		{#if checks.length > 0}
 			<section class="card stack" data-testid="beta-level-{level}-section">
 				<h2 class="subtitle">{levelName(level)} · {checks.length}</h2>
+				<p class="muted beta__level-hint">{levelHint(level)}</p>
 
 				<ul class="beta__list">
 					{#each checks as check, index (check.id)}
@@ -228,6 +256,7 @@
 			</button>
 			<button
 				class="btn btn--danger"
+				class:beta__armed={armed}
 				type="button"
 				onclick={clearMarks}
 				data-testid="beta-clear-btn"
@@ -404,6 +433,24 @@
 		margin: 0;
 		color: var(--ok);
 		font-weight: 600;
+	}
+
+	.beta__stale-total {
+		padding: 0 0.45rem;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		color: var(--text-secondary);
+		font-size: 0.8rem;
+	}
+
+	.beta__level-hint {
+		margin: 0;
+		font-size: 0.9rem;
+	}
+
+	.beta__armed {
+		border-width: 2px;
+		font-weight: 700;
 	}
 
 	.beta__report {

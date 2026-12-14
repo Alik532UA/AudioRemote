@@ -32,10 +32,18 @@
  * вимагає тип, а не окреме правило.
  */
 
+import hiddenRoutes from '../i18n/hidden-routes.json';
+
 /** Рядок двома мовами. Третьої не буває: відповідність тримає тип. */
 export interface Localized {
 	uk: string;
 	en: string;
+}
+
+/** Кроки проходження тесту обома мовами. */
+export interface LocalizedSteps {
+	uk: readonly string[];
+	en: readonly string[];
 }
 
 /**
@@ -53,6 +61,7 @@ export interface BetaCheck {
 	id: string;
 	category: Localized;
 	text: Localized;
+	steps?: LocalizedSteps;
 	coverage: Coverage;
 	/** Файл тесту. Обовʼязковий для `covered`, заборонений для решти. */
 	test?: string;
@@ -106,7 +115,7 @@ export interface BetaTab {
 export const BETA_UNCOVERED_ROUTES: readonly string[] = [
 	// Сама сторінка чеклиста: перевіряти чеклистом чеклист — це вкладка, яку
 	// ніхто не відкриє. Її натомість накриває `tests/e2e/beta.spec.ts`.
-	'/beta-test-checklists'
+	`/${hiddenRoutes.betaChecklist}`
 ];
 
 export const BETA_TABS: readonly BetaTab[] = [
@@ -132,6 +141,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Натисніть «Створити» й лишіть назву порожньою. Мають зʼявитися ідентифікатор із пʼяти великих літер і пароль із трьох слів та чотирьох цифр через дефіс.',
 					en: 'Press Create and leave the name empty. A five-character identifier and a password of three words plus four digits, joined by hyphens, must appear.'
 				},
+				steps: {
+					uk: [
+						'У меню натисніть «Створити» й лишіть поле назви порожнім.',
+						'Перевірте ідентифікатор із пʼяти великих літер і пароль формату «слово-слово-слово-0000».'
+					],
+					en: [
+						'In the menu click “Create” and leave the name field empty.',
+						'Verify the 5-letter uppercase Board ID and hyphenated three-word plus 4-digit password.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'go-create'
 			},
@@ -153,6 +172,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'На другому пристрої натисніть «Підключитися» і введіть ту саму пару. Має відкритися пульт, а в шапці — той самий ідентифікатор.',
 					en: 'On a second device press Connect and enter the same pair. The remote must open, showing the same identifier in the header.'
 				},
+				steps: {
+					uk: [
+						'На першому пристрої відкрийте дошку, натисніть «Підключити пульт» і скопіюйте ідентифікатор та пароль.',
+						'На другому пристрої в меню натисніть «Підключитися», введіть ту саму пару і підтвердіть — має відкритися екран «Пульт» із тим самим ідентифікатором.'
+					],
+					en: [
+						'On the first device open a board, tap “Connect a remote” and copy the Board ID and password.',
+						'On the second device tap “Connect”, enter the same pair, submit, and confirm the “Remote” view opens with the matching Board ID in the header.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'connect-submit'
 			},
@@ -162,6 +191,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Введіть правильний ідентифікатор і будь-який інший пароль. Дошка відкритися НЕ мусить — має лишитися форма й напис про те, що дошку не знайдено.',
 					en: 'Enter the correct identifier and any other password. The board must NOT open: the form must stay, with a message that the board was not found.'
+				},
+				steps: {
+					uk: [
+						'На екрані «Підключитися до дошки» введіть дійсний ідентифікатор та довільний неправильний пароль і натисніть «Підключитися».',
+						'Переконайтеся, що форма лишилася на екрані і зʼявилося повідомлення «Дошку не знайдено або пароль невірний.».'
+					],
+					en: [
+						'On the “Connect to a board” screen enter a valid Board ID with a wrong password and tap “Connect”.',
+						'Verify the form remains on screen and displays “No such board, or the password is wrong.”.'
+					]
 				},
 				coverage: 'manual',
 				testid: 'connect-submit',
@@ -183,6 +222,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'На плеєрі натисніть «Підключити пульт» і наведіть камеру другого пристрою на QR-код. Пульт має відкритися сам, без полів для ідентифікатора й пароля.',
 					en: 'On the player press Connect a remote and point the second device camera at the QR code. The remote must open by itself, with no identifier and password fields.'
+				},
+				steps: {
+					uk: [
+						'У шапці плеєра натисніть «Підключити пульт», щоб відкрити блок із QR-кодом і розділом «Одним посиланням».',
+						'Відскануйте QR-код камерою телефона — сторінка «Пульт» має відкритися одразу без форми входу.'
+					],
+					en: [
+						'In the player header press “Connect a remote” to open the QR code and “One link” panel.',
+						'Scan the QR code with your phone camera — verify the “Remote” screen opens immediately with no login form.'
+					]
 				},
 				coverage: 'manual',
 				testid: 'qr-code'
@@ -220,6 +269,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Натисніть «Обрати папку з музикою». Спершу має зʼявитися попередження про те, що обирають саме папку, а не файли, і лише після нього — вікно вибору.',
 					en: 'Press Choose a music folder. A warning must appear first, saying that a folder is picked rather than files, and only then the picker.'
 				},
+				steps: {
+					uk: [
+						'Відкрийте плеєр без обраної папки і натисніть «Обрати папку з музикою».',
+						'Переконайтеся, що спершу зʼявляється підказка «Зараз відкриється вибір ПАПКИ» з кнопкою «Зрозумів, обрати папку», і лише після неї відкривається системне вікно.'
+					],
+					en: [
+						'Open the player without a folder loaded and click “Choose a music folder”.',
+						'Verify the modal “A FOLDER picker is about to open” with “Got it, pick a folder” opens first before the system directory picker.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'pick-folder'
 			},
@@ -229,6 +288,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Оберіть папку з підпапками. Треки мають зʼявитися списком, а назви підпапок — розділювачами між ними.',
 					en: 'Choose a folder that has subfolders. Tracks must appear as a list, with subfolder names as separators between them.'
+				},
+				steps: {
+					uk: [
+						'Натисніть «Обрати папку з музикою» → «Зрозумів, обрати папку» і виберіть директорію, у якій є вкладені підпапки з аудіо.',
+						'Перегляньте завантажений список треків і переконайтеся, що назви підпапок відображаються розділювачами.'
+					],
+					en: [
+						'Click “Choose a music folder” → “Got it, pick a folder” and select a directory containing audio subfolders.',
+						'Inspect the track list and confirm each subfolder name renders as a section divider.'
+					]
 				},
 				coverage: 'manual',
 				testid: 'pick-folder'
@@ -261,6 +330,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Натисніть «Зупинити». Звук має згасати приблизно секунду, а підпис на кнопці — помінятися одразу, не чекаючи тиші.',
 					en: 'Press Stop. The sound must fade for about a second, while the button caption changes immediately, without waiting for silence.'
 				},
+				steps: {
+					uk: [
+						'Запустіть будь-який трек на плеєрі та зачекайте кілька секунд відтворення.',
+						'Натисніть «Зупинити» і простежте, що стан кнопки оновлюється миттєво, а звук плавно згасає близько 1 секунди.'
+					],
+					en: [
+						'Start any track in the player and let it play for a moment.',
+						'Click “Stop” and confirm the button updates immediately while the audio fades out smoothly over ~1 second.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'player-stop'
 			},
@@ -270,6 +349,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Натисніть пробіл — має спрацювати пауза або продовження. Перевірте на українській розкладці теж: клавіша впізнається за місцем, а не за намальованим символом.',
 					en: 'Press the space bar: it must pause or resume. Check on a non-Latin keyboard layout too: the key is recognised by its position, not by the symbol printed on it.'
+				},
+				steps: {
+					uk: [
+						'Запустіть трек, перемкніть системну розкладку на українську й натисніть Space поза полями вводу.',
+						'Переконайтеся, що відтворення стає на паузу і повторним Space відновлюється.'
+					],
+					en: [
+						'Start a track, switch OS keyboard layout to a non-Latin layout (e.g. Ukrainian), and press Space outside inputs.',
+						'Confirm playback pauses and pressing Space again resumes.'
+					]
 				},
 				coverage: 'manual',
 				key: 'Space'
@@ -305,6 +394,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'У вікні треку дайте йому підпис, значок і колір, закрийте вікно й перезавантажте сторінку. Усе назване має лишитися на місці.',
 					en: 'In the track window give it a label, an icon and a colour, close the window and reload the page. All of it must stay.'
 				},
+				steps: {
+					uk: [
+						'Натисніть «Налаштування треку» на рядку, заповніть «Підпис на екрані», оберіть «Значок у підписі» й «Колір треку» та збережіть.',
+						'Перезавантажте сторінку й повторно виберіть ту саму папку — підпис, значок і колір мають зберегтися.'
+					],
+					en: [
+						'Open “Track settings” on a track, fill “Display label”, pick an icon and a track colour, then save.',
+						'Reload the page and re-pick the same folder — confirm label, icon, and colour persist.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'track-modal'
 			},
@@ -314,6 +413,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Змініть щось у вікні треку й спробуйте закрити вікно, не зберігаючи. Має зʼявитися запит із трьома відповідями — зберегти, не зберігати, скасувати.',
 					en: 'Change something in the track window and try to close it without saving. A prompt with three answers must appear: save, discard, cancel.'
+				},
+				steps: {
+					uk: [
+						'Відкрийте «Налаштування треку» для будь-якої доріжки й змініть підпис або кількість повторів.',
+						'Натисніть кнопку закриття вікна (хрестик) без натискання «Зберегти» — має зʼявитися діалог із 3 варіантами.'
+					],
+					en: [
+						'Open “Track settings” for any track and edit the label or repeat count.',
+						'Click the modal close button without saving and confirm a 3-choice prompt (save, discard, cancel) appears.'
+					]
 				},
 				coverage: 'manual',
 				testid: 'track-modal-close-btn'
@@ -405,6 +514,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Поставте треку «приховати від пульта». На пульті його бути НЕ мусить, а на пристрої, що грає, він має лишитися робочим.',
 					en: 'Set a track to hidden from the remote. It must NOT be listed on the remote, while staying playable on the device that plays.'
 				},
+				steps: {
+					uk: [
+						'На плеєрі відкрийте «Налаштування треку» і в блоці «Кому показувати» виберіть «Лише тут», після чого збережіть.',
+						'Відкрийте список на пульті — треку там не має бути, тоді як у плеєрі він продовжує запускатися.'
+					],
+					en: [
+						'On the player open “Track settings”, select “Only here” under “Who sees it”, and save.',
+						'Check the track list on the remote — confirm the track is absent there while still playable on the player.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'track-modal',
 				negative: true
@@ -416,6 +535,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Натисніть на пульті кнопку адміністратора й уведіть адмінський пароль. Мають зʼявитися кнопки правки треків — ті самі, що на пристрої, який грає.',
 					en: 'On the remote press the administrator button and enter the admin password. Track editing controls must appear, the same ones the playing device has.'
 				},
+				steps: {
+					uk: [
+						'На плеєрі в налаштуваннях дошки увімкніть «Дозволити налаштування з пульта» та скопіюйте пароль адміністратора.',
+						'На пульті натисніть «Увійти як адміністратор», введіть цей пароль — на треках мають зʼявитися кнопки редагування.'
+					],
+					en: [
+						'In the player board menu enable “Allow settings from a remote” and copy the administrator password.',
+						'On the remote tap “Sign in as administrator” and enter that password — verify track editing buttons appear.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'admin-open'
 			},
@@ -425,6 +554,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Уведіть замість адмінського пароля будь-який інший. Права адміністратора зʼявитися НЕ мусять.',
 					en: 'Enter any other password instead of the admin one. Administrator rights must NOT appear.'
+				},
+				steps: {
+					uk: [
+						'На пульті натисніть «Увійти як адміністратор» та введіть невірний пароль.',
+						'Натисніть кнопку підтвердження й переконайтеся, що зʼявляється помилка, а режим адміністратора не активується.'
+					],
+					en: [
+						'On the remote tap “Sign in as administrator” and enter an incorrect password.',
+						'Submit the dialog and confirm an error is shown without unlocking administrator controls.'
+					]
 				},
 				coverage: 'manual',
 				testid: 'admin-enter-submit',
@@ -464,6 +603,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Увімкніть у налаштуваннях показ інфодошки. У меню під аудіодошкою має зʼявитися розділ із кнопками «Створити» і «Підключитися».',
 					en: 'Turn on info boards in the settings. A section with Create and Connect buttons must appear in the menu, below the audio board one.'
 				},
+				steps: {
+					uk: [
+						'Відкрийте «Налаштування» → блок «Що показувати» й увімкніть перемикач «Показувати інфодошку».',
+						'Поверніться в меню й переконайтеся, що під розділом «Аудіодошка» зʼявився блок «Інфодошка» з кнопками «Створити» та «Підключитися».'
+					],
+					en: [
+						'Open “Settings” → “What to show” and toggle “Show the cue board” on.',
+						'Return to the menu and verify the “Cue board” section with “Create” and “Connect” appears below the audio board.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'settings-show-section'
 			},
@@ -485,6 +634,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Натисніть «Скласти типову панель». Сітка має заповнитися готовими віджетами, а не лишитися порожньою.',
 					en: 'Press Build a starter panel. The grid must fill with ready-made widgets rather than stay empty.'
 				},
+				steps: {
+					uk: [
+						'Створіть або відкрийте порожню інфодошку та натисніть «Скласти типову панель».',
+						'Переконайтеся, що в сітці зʼявилися готові кнопки, повзунок і перемикач.'
+					],
+					en: [
+						'Create or open an empty info board and click “Build the starter panel”.',
+						'Verify starter button groups, slider, and switch populate the grid.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'info-fill-btn'
 			},
@@ -494,6 +653,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Додайте віджет із трьох кнопок і поверніть його колесом миші. Він має займати три клітинки стовпчиком або рядком і не зникати.',
 					en: 'Add a three-button widget and rotate it with the mouse wheel. It must take three cells as a column or as a row, and must not vanish.'
+				},
+				steps: {
+					uk: [
+						'На інфодошці натисніть «Скласти панель», клацніть по вільній комірці, виберіть «Кнопки» з трьома підписами й збережіть.',
+						'Наведіть курсор на створений віджет і покрутіть колесо миші — віджет має повернутися між «Стовпчиком» і «Рядком» без зникнення.'
+					],
+					en: [
+						'In the info board click “Build the panel”, tap an empty cell, choose “Buttons” with 3 labels, and save.',
+						'Hover the widget and spin the mouse wheel to toggle between column and row spans cleanly.'
+					]
 				},
 				coverage: 'covered',
 				test: 'src/lib/panel/layout.test.ts',
@@ -505,6 +674,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Складіть панель і перезавантажте сторінку. Панель має лишитися; збережіть її у файл і завантажте назад — має вийти та сама.',
 					en: 'Build a panel and reload the page. It must survive; save it to a file and load it back, and it must come out the same.'
+				},
+				steps: {
+					uk: [
+						'У режимі «Скласти панель» додайте віджети, натисніть «Готово» і перезавантажте сторінку (F5).',
+						'Відкрийте «Скласти панель» знову, натисніть «Зберегти у файл», а потім «Завантажити з файлу» — розкладка має лишитися ідентичною.'
+					],
+					en: [
+						'Add widgets in “Build the panel”, press “Done”, and reload the page (F5).',
+						'Reopen “Build the panel”, export via “Save to a file”, then re-import with “Load from a file” and confirm identical layout.'
+					]
 				},
 				coverage: 'manual',
 				testid: 'panel-save-file-btn'
@@ -686,6 +865,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: 'Запишіть сталу пару й натисніть «Створити» двічі. Обидва рази має відкритися ТА САМА дошка, а не дві різні.',
 					en: 'Save a fixed pair and press Create twice. The SAME board must open both times, not two different ones.'
 				},
+				steps: {
+					uk: [
+						'У вікні «Налаштування» знайдіть розділ «Стала дошка», введіть «Сталий ідентифікатор» та «Сталий пароль» і натисніть «Зберегти».',
+						'Поверніться в меню, натисніть «Створити» двічі поспіль — обидва рази має відкриватися той самий ідентифікатор.'
+					],
+					en: [
+						'Open “Settings”, scroll to “Fixed board”, fill “Fixed board ID” and “Fixed password”, and click “Save”.',
+						'Return to the menu and create a board twice — verify the exact same Board ID opens both times.'
+					]
+				},
 				coverage: 'manual',
 				testid: 'fixed-pair'
 			},
@@ -695,6 +884,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Оберіть у «Що відкривати при запуску» пункт «Моя дошка» й відкрийте застосунок наново. Має відкритися остання дошка плеєра, а не меню.',
 					en: 'In the startup section choose the player board and open the app again. The last player board must open instead of the menu.'
+				},
+				steps: {
+					uk: [
+						'Переконайтеся, що маєте бодай одну створену дошку плеєра, відкрийте «Налаштування» і в групі «Що відкривати при запуску» виберіть «Моя дошка».',
+						'Відкрийте застосунок за кореневою адресою знову — має одразу завантажитися остання дошка плеєра замість меню.'
+					],
+					en: [
+						'Ensure at least one player board exists, open “Settings”, and choose “My board” under “What to open on launch”.',
+						'Reopen the app at its root URL — verify it lands straight on the last player board instead of the menu.'
+					]
 				},
 				coverage: 'covered',
 				test: 'src/lib/settings/startPage.test.ts',
@@ -706,6 +905,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: 'Натисніть «Скинути застосунок» і підтвердіть. Сторінка має відкритися наново з меню, без відкритої дошки й без збережених налаштувань.',
 					en: 'Press the reset button and confirm. The page must reload into the menu, with no open board and no saved settings.'
+				},
+				steps: {
+					uk: [
+						'Відкрийте «Налаштування», прогорніть униз до блоку «Діагностика» та натисніть «Скинути застосунок».',
+						'Підтвердіть діалог попередження — сторінка має перезавантажитися в чисте меню без збережених дощок і налаштувань.'
+					],
+					en: [
+						'Open “Settings”, scroll down to “Diagnostics”, and click “Reset the app”.',
+						'Confirm the warning prompt — verify the app reloads cleanly into the menu with all saved boards and preferences cleared.'
+					]
 				},
 				coverage: 'covered',
 				test: 'src/lib/services/resetService.test.ts',

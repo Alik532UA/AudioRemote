@@ -42,12 +42,21 @@
 		{check.text[lang]}
 	</p>
 
+	{#if check.steps?.[lang]?.length}
+		<ol class="beta__steps" data-testid="beta-check-{tid}-steps-list">
+			{#each check.steps[lang] as step (step)}
+				<li>{step}</li>
+			{/each}
+		</ol>
+	{/if}
+
 	{#if check.test}
 		<p class="beta__test mono">{check.test}</p>
 	{/if}
 	{#if isStale}
 		<p class="beta__stale" data-testid="beta-check-{tid}-stale-hint">
-			{say('Позначено на іншій версії', 'Marked on another version')}
+			{say('Позначено на іншій версії', 'Marked on another version')} ({betaMarks.marks[check.id]
+				.version})
 		</p>
 	{/if}
 
@@ -74,12 +83,13 @@
 		--vote-unclear: light-dark(#a34d08, #f59e0b);
 		--vote-skip: light-dark(#0284c7, #38bdf8);
 		padding: var(--gap-sm);
-		border: 1px solid var(--border);
+		border: 2px solid var(--border);
+		border-left-width: 4px;
 		border-radius: var(--radius-sm);
 		background: var(--bg-surface-raised);
 	}
 	.beta__item--marked {
-		border-width: 2px;
+		border-left-width: 8px;
 	}
 	.beta__item--ok {
 		border-color: var(--vote-ok);
@@ -96,6 +106,17 @@
 
 	.beta__text {
 		margin: 0 0 var(--gap-xs);
+	}
+
+	.beta__steps {
+		margin: 0 0 var(--gap-xs);
+		padding-inline-start: 1.25rem;
+		color: var(--text-secondary);
+		font-size: 0.88rem;
+		line-height: 1.45;
+	}
+	.beta__steps li + li {
+		margin-top: 0.15rem;
 	}
 
 	.beta__no {
@@ -124,7 +145,7 @@
 	.beta__vote {
 		min-height: var(--tap);
 		padding: 0 var(--gap);
-		border: 1px solid var(--border-strong);
+		border: 2px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		background: var(--bg-surface);
 		color: var(--text-secondary);
@@ -148,7 +169,8 @@
 		border-color: color-mix(in srgb, var(--border-strong), var(--vote-skip) 35%);
 	}
 	.beta__vote--on {
-		border-width: 4px;
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
 		font-weight: 700;
 	}
 	.beta__vote--ok.beta__vote--on {

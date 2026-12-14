@@ -83,6 +83,11 @@ class BetaMarks {
 	get total(): number {
 		return ALL_CHECKS.length;
 	}
+
+	/** Скільки позначок лишилося з інших версій — видно поруч із поступом. */
+	get staleCount(): number {
+		return ALL_CHECKS.filter((check) => this.stale(check.id)).length;
+	}
 }
 
 export const betaMarks = new BetaMarks();

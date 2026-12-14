@@ -344,6 +344,35 @@ describe('чеклист бета-тесту (BETA-CHECKLIST-v9 § 5)', () => {
 	 * § 5.7 зеленіє однаково в обох випадках і запасний шлях лишається
 	 * неперевіреним.
 	 */
+	it('кроки виконання (steps) валідні двома мовами і з одним апострофом', () => {
+		const withSteps = ALL_CHECKS.filter((check) => check.steps !== undefined);
+		expect(withSteps.length).toBeGreaterThan(5);
+
+		const bad: string[] = [];
+		for (const check of withSteps) {
+			const s = check.steps!;
+			if (s.uk.length === 0 || s.uk.length !== s.en.length) {
+				bad.push(
+					`${check.id}: невідповідна кількість кроків (uk=${s.uk.length}, en=${s.en.length})`
+				);
+			}
+			for (const line of s.uk) {
+				if (!line.trim() || /^\s*\d+[.)]/.test(line) || !CYRILLIC.test(line)) {
+					bad.push(`${check.id}: некоректний uk крок "${line}"`);
+				}
+				if (OTHER_APOSTROPHES.test(line)) {
+					bad.push(`${check.id}: не той апостроф у steps.uk "${line}"`);
+				}
+			}
+			for (const line of s.en) {
+				if (!line.trim() || /^\s*\d+[.)]/.test(line) || CYRILLIC.test(line)) {
+					bad.push(`${check.id}: некоректний en крок "${line}"`);
+				}
+			}
+		}
+		expect(bad).toEqual([]);
+	});
+
 	it('звіт несе тему, а відмова буфера має власний локатор (§ 6.1, § 6.2.1)', () => {
 		const page = read('src/routes/beta-test-checklists/+page.svelte');
 

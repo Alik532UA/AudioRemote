@@ -176,10 +176,12 @@ if (shell) {
 }
 
 // --- 5. Beta checklist поза індексом (BETA-CHECKLIST § 5.5) ----------------
+const hiddenRoutes = JSON.parse(readFileSync('src/lib/i18n/hidden-routes.json', 'utf8'));
+const betaSlug = hiddenRoutes.betaChecklist;
 const sitemap = read('sitemap.xml') ?? '';
-expect('чеклист поза sitemap.xml', !sitemap.includes('beta-test-checklists'));
+expect('чеклист поза sitemap.xml', !sitemap.includes(betaSlug));
 const robots = read('robots.txt') ?? '';
-expect('чеклист без Disallow у robots.txt', !robots.includes('beta-test-checklists'));
+expect('чеклист без Disallow у robots.txt', !robots.includes(betaSlug));
 
 // --- Підсумок --------------------------------------------------------------
 if (failures.length > 0) {
