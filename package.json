@@ -2,7 +2,7 @@
   "name": "audioremote",
   "description": "Remote audio board: trigger sounds on a computer from a phone.",
   "private": true,
-  "version": "0.0.256",
+  "version": "0.0.257",
   "type": "module",
   "engines": {
     "node": ">=24"
