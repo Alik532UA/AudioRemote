@@ -29,7 +29,8 @@ import { PREFIX } from './storage';
  * не збіглося б ніколи й фільтр тихо відкинув би все, включно зі своїм.
  */
 function ownScopePrefix(): string {
-	return new URL(`${resolve('') || ''}/`, window.location.origin).href;
+	// `resolve('')` у SvelteKit 3 уже закінчується на `/`; другий слеш не збігся б ні з чим.
+	return new URL(`${resolve('').replace(/\/$/, '')}/`, window.location.origin).href;
 }
 
 /** Зняти реєстрації ЦЬОГО застосунку. Повертає, скільки їх було. */
