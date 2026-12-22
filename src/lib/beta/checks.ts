@@ -32,7 +32,7 @@
  * вимагає тип, а не окреме правило.
  */
 
-import hiddenRoutes from '../i18n/hidden-routes.json';
+import hiddenRoutes from '../i18n/hidden-routes.json' with { type: 'json' };
 
 /** Рядок двома мовами. Третьої не буває: відповідність тримає тип. */
 export interface Localized {

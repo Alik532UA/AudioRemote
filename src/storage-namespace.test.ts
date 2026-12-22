@@ -5,17 +5,23 @@ import { PROJECT_PREFIX, PREFIX, storagePrefixFor } from '#lib/services/storage.
 describe('STORAGE-NAMESPACE-v10 registry and first frame', () => {
 	it('registers this project in both environments without overlapping prefixes', () => {
 		const context = readFileSync('PROJECT-CONTEXT.md', 'utf8');
-		const section = context.split('## Реєстр префіксів на спільному origin')[1]?.split('\n## ')[0] ?? '';
-		const prefixes = [...section.matchAll(/^\|\s*[^|]+\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|/gm)]
-			.flatMap((match) => [match[1], match[2]]);
+		const section =
+			context.split('## Реєстр префіксів на спільному origin')[1]?.split('\n## ')[0] ?? '';
+		const prefixes = [
+			...section.matchAll(/^\|\s*[^|]+\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|/gm)
+		].flatMap((match) => [match[1], match[2]]);
 
 		expect(prefixes).toContain(PROJECT_PREFIX);
 		expect(prefixes).toContain(storagePrefixFor('dev'));
 		const overlaps = prefixes.flatMap((a, i) =>
-			prefixes.filter((b, j) => i !== j && (a.startsWith(b) || b.startsWith(a))).map((b) => `${a} → ${b}`)
+			prefixes
+				.filter((b, j) => i !== j && (a.startsWith(b) || b.startsWith(a)))
+				.map((b) => `${a} → ${b}`)
 		);
 		expect(overlaps).toEqual([]);
-		expect(PREFIX).toBe(storagePrefixFor(import.meta.env.VITE_ENV ?? (import.meta.env.DEV ? 'dev' : 'prod')));
+		expect(PREFIX).toBe(
+			storagePrefixFor(import.meta.env.VITE_ENV ?? (import.meta.env.DEV ? 'dev' : 'prod'))
+		);
 	});
 
 	it('reads the stable first-frame key from metadata for prod and local dev', () => {

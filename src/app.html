@@ -120,14 +120,22 @@
 			(function () {
 				try {
 					var themeMeta = document.querySelector('meta[name="theme-first-frame"]');
-					var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '::1';
-					var themeKey = themeMeta && (isLocal ? themeMeta.getAttribute('data-dev-key') || themeMeta.content : themeMeta.content);
+					var isLocal =
+						location.hostname === 'localhost' ||
+						location.hostname === '127.0.0.1' ||
+						location.hostname === '::1';
+					// Перегляд збірки (4173) — теж localhost, але пише бойовий ключ.
+					var isDev = isLocal && location.port !== '4173';
+					var themeKey =
+						themeMeta &&
+						(isDev
+							? themeMeta.getAttribute('data-dev-key') || themeMeta.content
+							: themeMeta.content);
 					var theme = themeKey ? localStorage.getItem(themeKey) : null;
 					if (theme === 'light' || theme === 'dark') {
 						document.documentElement.setAttribute('data-theme', theme);
 					} else {
-						var isPreview = location.port === '4173';
-						if (isLocal && !isPreview) {
+						if (isDev) {
 							document.documentElement.setAttribute('data-theme', 'dark');
 						}
 					}

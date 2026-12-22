@@ -151,11 +151,7 @@ export const clearOwnSession = (): number => sweep(sessionStore());
  * Прибирається навмисно: інакше один зіпсований запис ламав би той самий екран
  * при кожному відкритті, і людина не мала б способу з цього вийти.
  */
-export function readJson<T>(
-	key: string,
-	fallback: T,
-	isValid?: (value: unknown) => value is T
-): T {
+export function readJson<T>(key: string, fallback: T, isValid?: (value: unknown) => value is T): T {
 	const raw = readItem(key);
 	if (raw === null) return fallback;
 	try {
