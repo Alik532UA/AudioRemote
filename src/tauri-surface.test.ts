@@ -36,7 +36,7 @@ import { join } from 'node:path';
  * `tauri-utils/src/acl/mod.rs` будує справжній `urlpattern::UrlPattern`. Межу
  * звузили до `https://alik532ua.github.io/AudioRemote/*`.
  *
- * І саме це зламало застосунок ЦІЛКОМ. `RemoteUrlPattern` справді розрізняє
+ * І саме це зламало застосунок ЦІЛКОМ. `UrlPattern` справді розрізняє
  * шлях, але адресу на звірку йому подає не той, хто пише патерн: Tauri бере її
  * із ЗАГОЛОВКА `Origin` (`tauri-2.11.6/src/ipc/protocol.rs`), а заголовок
  * `Origin` за означенням не має шляху. Тобто на звірку приходить
@@ -269,7 +269,7 @@ describe('поверхня застосунку для компʼютера (SEC
 			'зник модуль remote_scope — межу capability більше ніщо не перевіряє прогоном'
 		).toContain('mod remote_scope');
 		expect(libRs, 'перевірка більше не будує патерн тим самим типом, що й застосунок').toContain(
-			'RemoteUrlPattern'
+			'tauri_utils::url::UrlPattern'
 		);
 		expect(
 			read('src-tauri/Cargo.toml'),

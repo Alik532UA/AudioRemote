@@ -325,7 +325,7 @@ mod navigation {
 /// ## Що тут двічі розуміли неправильно
 ///
 /// Спершу стояло «звіряється ПОХОДЖЕННЯ, а не шлях, точніше обмежити
-/// неможливо». Потім це визнали неправдою: `RemoteUrlPattern` справді будує
+/// неможливо». Потім це визнали неправдою: `UrlPattern` справді будує
 /// [URLPattern], і `test()` на повній адресі шлях розрізняє. Межу звузили до
 /// `https://alik532ua.github.io/AudioRemote/*`, а цей модуль «довів», що
 /// сусідні проєкти більше не підпадають.
@@ -352,7 +352,7 @@ mod navigation {
 #[cfg(test)]
 mod remote_scope {
     use std::str::FromStr;
-    use tauri_utils::acl::RemoteUrlPattern;
+    use tauri_utils::url::UrlPattern;
     use url::Url;
 
     /// Рядки з `capabilities/default.json` — читаємо ФАЙЛ, а не копію.
@@ -385,11 +385,11 @@ mod remote_scope {
             .collect()
     }
 
-    fn patterns() -> Vec<RemoteUrlPattern> {
+    fn patterns() -> Vec<UrlPattern> {
         raw_urls()
             .iter()
             .map(|text| {
-                RemoteUrlPattern::from_str(text)
+                UrlPattern::from_str(text)
                     .unwrap_or_else(|_| panic!("{text} не є коректним URLPattern"))
             })
             .collect()

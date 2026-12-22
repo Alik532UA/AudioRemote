@@ -753,7 +753,7 @@
    справжній `urlpattern::UrlPattern`. Межу звузили до
    `https://alik532ua.github.io/AudioRemote/*`.
 
-   **І саме це зламало застосунок цілком.** `RemoteUrlPattern` шлях розрізняє —
+   **І саме це зламало застосунок цілком.** `UrlPattern` шлях розрізняє —
    але адресу йому подає не той, хто пише патерн: Tauri бере її із ЗАГОЛОВКА
    `Origin` (`tauri-2.11.6/src/ipc/protocol.rs`), а заголовок `Origin` за
    означенням шляху не має. На звірку приходить `https://alik532ua.github.io/`,
