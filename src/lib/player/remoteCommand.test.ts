@@ -77,4 +77,28 @@ describe('executeRemote', () => {
 		await executeRemote(engine, { by: 'u1', type: 'stop', at: 1 }, dummyTracks, repeatOf);
 		expect(engine.stop).toHaveBeenCalled();
 	});
+
+	it('«далі» й «назад» обходять треки, яких пульт не бачить', async () => {
+		const track = (id: string, visibility: BoardTrack['visibility']) => ({
+			...dummyTracks[0],
+			id,
+			visibility
+		});
+		const list = [track('А', 'all'), track('Б', 'player'), track('В', 'all'), track('Г', 'none')];
+		const press = async (type: 'next' | 'prev', trackId: string | null, tracks = list) => {
+			const play = vi.fn();
+			const engine = { play, trackId } as unknown as AudioEngine;
+			await executeRemote(engine, { by: 'u1', type, at: 1 }, tracks, repeatOf);
+			return play.mock.calls[0]?.[0];
+		};
+
+		expect(await press('next', 'А')).toBe('В');
+		expect(await press('next', 'В')).toBe('А');
+		expect(await press('prev', 'А')).toBe('В');
+		// Грає схований — «далі» веде на перший видимий ПІСЛЯ нього.
+		expect(await press('next', 'Б')).toBe('В');
+		expect(await press('next', null)).toBe('А');
+		expect(await press('prev', null)).toBe('В');
+		expect(await press('next', 'Б', [track('Б', 'player')])).toBeUndefined();
+	});
 });

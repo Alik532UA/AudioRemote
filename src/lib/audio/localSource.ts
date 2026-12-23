@@ -9,7 +9,8 @@ import {
 	type SourceTrack
 } from './source';
 import { mark } from '#lib/services/breadcrumbs.ts';
-import { emptyConfig, readConfig, writeConfig, type BoardConfig } from './boardConfig';
+import type { BoardConfig } from './boardConfig';
+import { ConfigFile, type ConfigRead } from './configFile';
 
 /**
  * ТЕКА НА ЦЬОМУ КОМП'ЮТЕРІ — через дескриптор, а не через шлях.
@@ -161,12 +162,31 @@ export class LocalFolderSource implements AudioSource {
 		return tracks.sort(byFolderThenTitle);
 	}
 
-	async readConfig(): Promise<BoardConfig> {
-		return this.handle ? readConfig(this.handle) : emptyConfig();
+	private readonly configFile = new ConfigFile({
+		read: async (name) => {
+			if (!this.handle) return null;
+			try {
+				return await (await (await this.handle.getFileHandle(name)).getFile()).text();
+			} catch (error) {
+				if (error instanceof DOMException && error.name === 'NotFoundError') return null;
+				throw error;
+			}
+		},
+		write: async (name, text) => {
+			if (!this.handle) throw new Error('теку не обрано');
+			const handle = await this.handle.getFileHandle(name, { create: true });
+			const writable = await handle.createWritable();
+			await writable.write(text);
+			await writable.close();
+		}
+	});
+
+	async readConfig(): Promise<ConfigRead> {
+		return this.configFile.read();
 	}
 
 	async writeConfig(config: BoardConfig): Promise<boolean> {
-		return this.handle ? writeConfig(this.handle, config) : false;
+		return this.configFile.write(config);
 	}
 
 	async open(path: string): Promise<File> {

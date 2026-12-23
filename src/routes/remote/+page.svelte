@@ -36,12 +36,7 @@
 	import { boardPanel } from '#lib/services/boardPanel.svelte.ts';
 	import { narrow } from '#lib/services/narrow.svelte.ts';
 	import { settings } from '#lib/settings/settings.svelte.ts';
-	import {
-		createLatch,
-		SEEK_HOLD_MS,
-		SEEK_TOLERANCE_MS,
-		VOLUME_HOLD_MS
-	} from '#lib/remote/latch.ts';
+	import { createLatch, SEEK_HOLD_MS, SEEK_TOLERANCE_MS } from '#lib/remote/latch.ts';
 
 	let controller = $state<RemoteController | null>(null);
 
@@ -158,14 +153,14 @@
 	});
 
 	/*
-	 * ДВІ ЗАСУВКИ — і без них повзунки стрибали туди-сюди після кожного руху.
+	 * ЗАСУВКА ПЕРЕМОТКИ — без неї повзунок стрибав туди-сюди після кожного руху.
+	 * Гучність тримає сам контролер (`volumePercent`): від неї ж рахують клавіші.
 	 *
 	 * Захисту «не чіпати, поки палець на повзунку» замало: він знімається на
 	 * відпусканні, тобто ДО того, як команда дійде до приймача й той оголосить
 	 * новий стан. У цю щілину прилітає старе значення. Пояснення й межі часу —
 	 * у `latch.ts`, там же на це тести.
 	 */
-	const volumeLatch = createLatch<number>((mine, incoming) => mine === incoming, VOLUME_HOLD_MS);
 	const seekLatch = createLatch<number>(
 		(mine, incoming) => Math.abs(mine - incoming) <= SEEK_TOLERANCE_MS,
 		SEEK_HOLD_MS
@@ -175,9 +170,8 @@
 	let shownPosition = $state(0);
 
 	$effect(() => {
-		const fromPlayer = controller?.state?.volume;
-		if (fromPlayer === undefined || draggingVolume) return;
-		volume = volumeLatch.show(Math.round(fromPlayer * 100), Date.now());
+		if (!controller?.state || draggingVolume) return;
+		volume = controller.volumePercent;
 	});
 
 	$effect(() => {
@@ -495,13 +489,7 @@
 								bind:value={volume}
 								data-testid="cmd-volume"
 								onpointerdown={() => (draggingVolume = true)}
-								onpointerup={() => {
-									draggingVolume = false;
-									// Засувка ставиться саме тут, а не в `oninput`: доки палець
-									// тягне, показується своє й так, а підтверджувати треба
-									// останнє значення, а не кожне проміжне.
-									volumeLatch.set(volume, Date.now());
-								}}
+								onpointerup={() => (draggingVolume = false)}
 								oninput={() => controller?.setVolume(volume)}
 							/>
 							<output class="volume__value mono">{volume}</output>

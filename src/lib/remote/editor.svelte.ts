@@ -1,11 +1,13 @@
 import { adminPath } from '#lib/board/boardPath.ts';
+import { packDecisions, unpackTracks } from '#lib/board/trackWire.ts';
 import type { BoardEditor, BoardTrack } from '#lib/board/editor.ts';
 import { watchTracks } from '#lib/net/admin.ts';
-import type { AdminCommandType } from '#lib/net/boardTypes.ts';
+import type { AdminCommandType, AdminTracks } from '#lib/net/boardTypes.ts';
 import { sendCommand, waitForAck } from '#lib/net/commands.ts';
 import { keyLabelsFor } from '#lib/hotkeys/hotkeys.ts';
 import { emptyTrigger, type TrackTrigger } from '#lib/triggers/trigger.ts';
 import type { TrackVisibility } from '#lib/audio/boardConfig.ts';
+import { rebase } from './rebase';
 
 /**
  * АДМІНІСТРАТОР НА ПУЛЬТІ: те саме вікно налаштувань, інший шлях до файлу.
@@ -31,6 +33,9 @@ import type { TrackVisibility } from '#lib/audio/boardConfig.ts';
  * підтримувати її з обох боків. Список цілий разом із номером версії відповідає
  * на те саме питання без жодної нової мови, а номер не дає двом адміністраторам
  * тихо затерти один одного.
+ *
+ * Тому НОМЕР І СПИСОК ОНОВЛЮЮТЬСЯ ЛИШЕ РАЗОМ. Свіжий знімок, що прийшов посеред
+ * правки, чекає в `fresh`; перед надсиланням свої зміни переносяться на нього.
  */
 
 /** Скільки збирати зміни, перш ніж надсилати. Та сама пауза, що й перед файлом. */
@@ -47,6 +52,14 @@ export class RemoteEditor implements BoardEditor {
 
 	/** Номер версії, яку ми бачили. Їде разом із правкою. */
 	private rev = 0;
+	/** Список цієї версії — від нього рахується, що змінили ми. */
+	private base: BoardTrack[] = [];
+	/** Новіша версія, яка прийшла посеред правки. */
+	private fresh: { rev: number; entries: BoardTrack[] } | null = null;
+	/** Правка в дорозі: відповіді ще немає. */
+	private inFlight = false;
+	/** Плеєр сказав «застаріло», а новіша версія ще не приїхала. */
+	private outdated = false;
 	private timer: ReturnType<typeof setTimeout> | null = null;
 	private stopped = false;
 
@@ -54,27 +67,44 @@ export class RemoteEditor implements BoardEditor {
 
 	async start(): Promise<() => void> {
 		const stop = await watchTracks(this.adminKey, (tracks) => {
-			if (this.stopped) return;
-			this.known = true;
-			if (!tracks) {
-				this.entries = [];
-				return;
-			}
-			this.rev = tracks.rev;
-			/*
-			 * Поки наша правка ще не пішла, вхідний знімок НЕ затирає список.
-			 *
-			 * Інакше кожна пауза в наборі підпису поверталася б до того, що на
-			 * комп'ютері, — тобто до тексту без останніх літер.
-			 */
-			if (this.timer === null) this.entries = parse(tracks.json);
+			if (!this.stopped) this.receive(tracks);
 		});
 
 		return () => {
+			// Остання правка ще чекає своєї паузи — надіслати, а не викинути.
+			if (this.timer) void this.flush();
 			this.stopped = true;
 			if (this.timer) clearTimeout(this.timer);
 			stop();
 		};
+	}
+
+	private receive(tracks: AdminTracks | null): void {
+		this.known = true;
+		this.fresh = { rev: tracks?.rev ?? 0, entries: tracks ? unpackTracks(tracks.json) : [] };
+		/*
+		 * Поки наша правка ще не дійшла, вхідний знімок НЕ затирає список.
+		 *
+		 * Інакше кожна пауза в наборі підпису поверталася б до того, що на
+		 * комп'ютері, — тобто до тексту без останніх літер.
+		 */
+		if (this.outdated) {
+			this.outdated = false;
+			this.schedule();
+		} else if (this.timer === null && !this.inFlight) {
+			this.takeFresh();
+		}
+	}
+
+	/** Перейти на новішу версію, перенісши на неї ще не прийняті правки. */
+	private takeFresh(keepMine = false): void {
+		if (!this.fresh) return;
+		const { rev, entries } = this.fresh;
+		const mine = $state.snapshot(this.entries) as BoardTrack[];
+		this.entries = keepMine ? rebase(this.base, mine, entries) : entries;
+		this.base = entries;
+		this.rev = rev;
+		this.fresh = null;
 	}
 
 	readonly keyLabels: Record<string, string> = $derived(
@@ -147,20 +177,46 @@ export class RemoteEditor implements BoardEditor {
 
 	private schedule(): void {
 		if (this.timer) clearTimeout(this.timer);
-		this.timer = setTimeout(() => {
-			this.timer = null;
-			/*
-			 * ЗНІМОК, А НЕ САМ `$state`. Список — це Proxy, і на межі серіалізації
-			 * він перестає бути дрібницею (SVELTE-CORE-v9 § 1.6,
-			 * `SC-SNAPSHOT-BOUNDARY`): `structuredClone` на ньому кидає, а той, хто
-			 * збереже отриманий обʼєкт, лишиться з посиланням, що міняється під ним.
-			 */
-			const tracks = $state.snapshot(this.entries);
-			void this.send('tracks', JSON.stringify({ rev: this.rev, tracks }));
-		}, SEND_DELAY_MS);
+		this.timer = setTimeout(() => void this.flush(), SEND_DELAY_MS);
 	}
 
-	private async send(type: AdminCommandType, value?: string): Promise<void> {
+	private async flush(): Promise<void> {
+		// Дві правки в дорозі мали б той самий номер, і друга була б «застарілою».
+		if (this.inFlight) {
+			this.schedule();
+			return;
+		}
+		if (this.timer) clearTimeout(this.timer);
+		this.timer = null;
+		this.takeFresh(true);
+
+		/*
+		 * ЗНІМОК, А НЕ САМ `$state`. Список — це Proxy, і на межі серіалізації
+		 * він перестає бути дрібницею (SVELTE-CORE-v9 § 1.6,
+		 * `SC-SNAPSHOT-BOUNDARY`): `structuredClone` на ньому кидає, а той, хто
+		 * збереже отриманий обʼєкт, лишиться з посиланням, що міняється під ним.
+		 */
+		const sent = $state.snapshot(this.entries) as BoardTrack[];
+		this.inFlight = true;
+		const refused = await this.send(
+			'tracks',
+			JSON.stringify({ rev: this.rev, tracks: packDecisions(sent) })
+		);
+		this.inFlight = false;
+		if (this.stopped) return;
+
+		if (refused === 'admin.stale') {
+			// Повторити поверх новішої версії — щойно вона є.
+			if (this.fresh) this.schedule();
+			else this.outdated = true;
+			return;
+		}
+		if (refused === null) this.base = sent;
+		if (this.timer === null) this.takeFresh();
+	}
+
+	/** `null` — плеєр прийняв, інакше ключ перекладу невдачі. */
+	private async send(type: AdminCommandType, value?: string): Promise<string | null> {
 		this.sending = true;
 		this.trouble = null;
 		try {
@@ -175,15 +231,6 @@ export class RemoteEditor implements BoardEditor {
 		} finally {
 			this.sending = false;
 		}
-	}
-}
-
-/** Список із каналу. Зіпсоване — порожньо, а не падіння сторінки. */
-function parse(json: string): BoardTrack[] {
-	try {
-		const parsed: unknown = JSON.parse(json);
-		return Array.isArray(parsed) ? (parsed as BoardTrack[]) : [];
-	} catch {
-		return [];
+		return this.trouble;
 	}
 }

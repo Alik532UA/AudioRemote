@@ -1,6 +1,7 @@
 import type { AudioEngine } from '#lib/audio/engine.svelte.ts';
 import type { BoardTrack } from '#lib/board/editor.ts';
 import type { Command } from '#lib/net/boardTypes.ts';
+import { neighbourForRemote } from './nextTrack';
 
 export type RepeatLookup = (trackId: string) => { plays: number; gapSec: number };
 
@@ -35,12 +36,12 @@ export async function executeRemote(
 			engine.stop();
 			break;
 		case 'prev': {
-			const prev = engine.prevTrackId();
+			const prev = neighbourForRemote(entries, engine.trackId, -1);
 			if (prev) await engine.play(prev, repeatOf(prev));
 			break;
 		}
 		case 'next': {
-			const next = engine.nextTrackId();
+			const next = neighbourForRemote(entries, engine.trackId, 1);
 			if (next) await engine.play(next, repeatOf(next));
 			break;
 		}

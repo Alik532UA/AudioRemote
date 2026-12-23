@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Оголошення в базу підмінене на весь файл, і це не обхід перевірки.
@@ -8,11 +8,27 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * конфігу. Підміна дає інше: можливість сказати «база ВІДМОВИЛА» й подивитися,
  * що з цього побачить людина за компʼютером.
  */
-const net = vi.hoisted(() => ({ denied: false }));
+const net = vi.hoisted(() => ({
+	denied: false,
+	/** Мережі немає: запис не завершується й не падає. */
+	offline: false,
+	adminDenied: false,
+	admin: [] as { rev: number; json: string }[]
+}));
+
+vi.mock('#lib/net/admin.ts', () => ({
+	openChannel: async () => {},
+	closeChannel: async () => {},
+	publishTracks: async (_key: string, tracks: { rev: number; json: string }) => {
+		if (net.adminDenied) throw new Error('PERMISSION_DENIED');
+		net.admin.push(tracks);
+	}
+}));
 
 vi.mock('#lib/net/board.ts', async (importOriginal) => ({
 	...(await importOriginal<typeof import('#lib/net/board.ts')>()),
 	publishLibrary: async () => {
+		if (net.offline) return new Promise(() => {});
 		if (!net.denied) return;
 		throw Object.assign(new Error('permission_denied at /library'), {
 			code: 'PERMISSION_DENIED'
@@ -533,5 +549,92 @@ describe('відмова бази в записі списку', () => {
 		net.denied = false;
 		await Reflect.get(controller, 'publish').call(controller);
 		expect(controller.libraryTrouble).toBeNull();
+	});
+});
+
+describe('без інтернету', () => {
+	const offline = async (source: MemorySource) => {
+		const controller = build(source);
+		controller.owned = true;
+		Reflect.set(controller, 'ownershipKnown', true);
+		net.offline = true;
+		await controller.rescan();
+		return controller;
+	};
+	const saved = (source: MemorySource) => source.texts.get('audioremote.json') ?? '';
+
+	afterEach(() => {
+		net.offline = false;
+	});
+
+	it('правка лягає у файл, хоч запис у базу не завершується', async () => {
+		const source = withFiles('Гонг.mp3');
+		const controller = await offline(source);
+		expect(controller.scanning).toBe(false);
+
+		controller.setColor(controller.entries[0].id, 'azure');
+		await vi.waitFor(() => expect(saved(source)).toContain('azure'), { timeout: 2000 });
+	});
+
+	it('правка перед самим виходом зі сторінки теж', async () => {
+		const source = withFiles('Гонг.mp3');
+		const controller = await offline(source);
+		controller.setColor(controller.entries[0].id, 'azure');
+		controller.stop();
+		await vi.waitFor(() => expect(saved(source)).toContain('azure'), { timeout: 200 });
+	});
+
+	it('«перечитати папку» не відкочує правки, яка ще чекає на запис', async () => {
+		const controller = await offline(withFiles('Гонг.mp3'));
+		controller.setColor(controller.entries[0].id, 'azure');
+		await controller.rescan();
+		expect(controller.entries[0].color).toBe('azure');
+	});
+});
+
+describe('файл налаштувань не прочитався', () => {
+	it('плеєр каже про це й лишає копію поруч', async () => {
+		const source = withFiles('Гонг.mp3');
+		source.texts.set('audioremote.json', '{ зіпсовано');
+		const controller = build(source);
+		await controller.rescan();
+		expect(controller.settings.broken).toBe(true);
+		expect(titles(controller)).toEqual(['Гонг']);
+
+		controller.setColor(controller.entries[0].id, 'azure');
+		controller.stop();
+		await vi.waitFor(() => expect([...source.texts.values()]).toContain('{ зіпсовано'));
+	});
+});
+
+describe('список адміністратора', () => {
+	const withAdmin = async (source: MemorySource) => {
+		const controller = build(source);
+		Reflect.set(controller, 'adminKey', 'a'.repeat(32));
+		await controller.rescan();
+		return controller;
+	};
+
+	beforeEach(() => {
+		net.admin = [];
+		net.adminDenied = false;
+	});
+
+	it('після перечитування папки їде з новим файлом і новим номером', async () => {
+		const source = withFiles('Гонг.mp3');
+		const controller = await withAdmin(source);
+		source.add('Нове.mp3', 'x');
+		await controller.rescan();
+		await vi.waitFor(() => expect(net.admin.at(-1)?.json).toContain('Нове.mp3'));
+		expect(net.admin.at(-1)?.rev).toBe(2);
+	});
+
+	it('відмову бази видно, а після вдалого запису скарга зникає', async () => {
+		net.adminDenied = true;
+		const controller = await withAdmin(withFiles('Гонг.mp3'));
+		await vi.waitFor(() => expect(controller.adminTrouble).toBe(true));
+		net.adminDenied = false;
+		await controller.rescan();
+		await vi.waitFor(() => expect(controller.adminTrouble).toBe(false));
 	});
 });

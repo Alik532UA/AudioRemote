@@ -741,6 +741,14 @@ await must('господар кладе стан разом з останнім 
 	)
 );
 
+await must('натискання по останній комірці найбільшої сітки', () =>
+	write(
+		`boards/${KEY}/panelState`,
+		{ atServer: SERVER_TIME, levels: { 80: 60 }, press: { cell: '80', type: 'toggle' } },
+		owner.token
+	)
+);
+
 await mustNot('натискання з невідомим родом', () =>
 	write(
 		`boards/${KEY}/panelState`,
@@ -752,7 +760,7 @@ await mustNot('натискання з невідомим родом', () =>
 await mustNot('натискання по комірці поза найбільшою сіткою', () =>
 	write(
 		`boards/${KEY}/panelState`,
-		{ atServer: SERVER_TIME, press: { cell: '48', type: 'toggle' } },
+		{ atServer: SERVER_TIME, press: { cell: '81', type: 'toggle' } },
 		owner.token
 	)
 );

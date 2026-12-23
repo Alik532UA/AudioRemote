@@ -1,13 +1,8 @@
 import { t } from '#lib/i18n/i18n.svelte.ts';
 import { mark } from '#lib/services/breadcrumbs.ts';
 import { readItem, writeItem } from '#lib/services/storage.ts';
-import {
-	emptyConfig,
-	parseConfig,
-	serializeConfig,
-	CONFIG_FILE,
-	type BoardConfig
-} from './boardConfig';
+import type { BoardConfig } from './boardConfig';
+import { ConfigFile, type ConfigRead } from './configFile';
 import {
 	byFolderThenTitle,
 	isAudioFile,
@@ -233,34 +228,31 @@ export class TauriFolderSource implements AudioSource {
 		}
 	}
 
-	async readConfig(): Promise<BoardConfig> {
-		if (!this.root) return emptyConfig();
-
-		const { readTextFile } = await import('@tauri-apps/plugin-fs');
-		try {
-			const config = parseConfig(await readTextFile(join(this.root, CONFIG_FILE)));
-			mark(`config:read ${config.tracks.length}`);
-			return config;
-		} catch {
-			// Файлу немає — папка новенька. Це не помилка.
-			mark('config:none');
-			return emptyConfig();
+	/*
+	 * Запис прямий, без «тимчасовий файл → перейменувати»: перейменування — ще
+	 * один дозвіл на диск у `capabilities`, тобто новий випуск оболонки, а сторінка
+	 * в старій оболонці перестала б зберігати взагалі. Обірваний запис прочитається
+	 * як зіпсований файл, і `ConfigFile` його не затре.
+	 */
+	private readonly configFile = new ConfigFile({
+		read: async (name) => {
+			if (!this.root) return null;
+			const { exists, readTextFile } = await import('@tauri-apps/plugin-fs');
+			const path = join(this.root, name);
+			return (await exists(path)) ? await readTextFile(path) : null;
+		},
+		write: async (name, text) => {
+			if (!this.root) throw new Error('папку не обрано');
+			const { writeTextFile } = await import('@tauri-apps/plugin-fs');
+			await writeTextFile(join(this.root, name), text);
 		}
+	});
+
+	async readConfig(): Promise<ConfigRead> {
+		return this.configFile.read();
 	}
 
 	async writeConfig(config: BoardConfig): Promise<boolean> {
-		if (!this.root) return false;
-
-		const { writeTextFile } = await import('@tauri-apps/plugin-fs');
-		try {
-			await writeTextFile(join(this.root, CONFIG_FILE), serializeConfig(config));
-			mark(`config:write ${config.tracks.length}`);
-			return true;
-		} catch (error) {
-			// Папка лише на читання — застосунок далі працює, підписи живуть до
-			// кінця сеансу. Сторінка каже про це один раз.
-			mark(`config:write-failed ${String(error).slice(0, 60)}`);
-			return false;
-		}
+		return this.configFile.write(config);
 	}
 }

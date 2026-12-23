@@ -18,7 +18,8 @@
  * збереження дозволу між перезапусками браузера й читання справжніх файлів.
  */
 
-import { emptyConfig, type BoardConfig } from './boardConfig';
+import type { BoardConfig } from './boardConfig';
+import { ConfigFile, type ConfigRead } from './configFile';
 
 /** Трек, як його бачить джерело. `id` стабільний між перечитуваннями. */
 export interface SourceTrack {
@@ -73,7 +74,7 @@ export interface AudioSource {
 	readonly label: string | null;
 
 	/** Налаштування дошки — вони живуть у самій теці (`boardConfig.ts`). */
-	readConfig(): Promise<BoardConfig>;
+	readConfig(): Promise<ConfigRead>;
 
 	/** Записати налаштування. `false` — теку видали лише на читання. */
 	writeConfig(config: BoardConfig): Promise<boolean>;
@@ -240,14 +241,17 @@ export class MemorySource implements AudioSource {
 	}
 
 	/** Налаштування в памʼяті — щоб підставне джерело тримало той самий контракт. */
-	private config: BoardConfig = emptyConfig();
+	readonly texts = new Map<string, string>();
+	private readonly configFile = new ConfigFile({
+		read: async (name) => this.texts.get(name) ?? null,
+		write: async (name, text) => void this.texts.set(name, text)
+	});
 
-	async readConfig(): Promise<BoardConfig> {
-		return this.config;
+	async readConfig(): Promise<ConfigRead> {
+		return this.configFile.read();
 	}
 
 	async writeConfig(config: BoardConfig): Promise<boolean> {
-		this.config = config;
-		return true;
+		return this.configFile.write(config);
 	}
 }

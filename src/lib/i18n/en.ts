@@ -588,6 +588,12 @@ export const en: Record<TranslationKey, string> = {
 	'error.dbOffline': 'No connection to the database.',
 	'player.libraryDenied':
 		'The database refused the track list, so remotes see an empty board. Most likely its rules are out of date: publish the current database.rules.json. Sound here keeps working.',
+	'player.librarySkipped':
+		'Remotes will not see: {names}. The path to these files is too long — move them closer or shorten the folder names. They play here.',
+	'player.adminDenied':
+		'The database refused the settings for the administrator, so they see an old list. There may be too many tracks. Everything here keeps working.',
+	'player.configBroken':
+		'The settings file of this folder could not be read, so colours, keys and schedules are at their defaults. A copy of it, audioremote.broken-….json, will be saved next to it before the first change.',
 	'player.dbOffline':
 		'No connection to the database. The remote will not see this board, and everything you do now stays on this device.',
 	'error.crashTitle': 'This page broke',

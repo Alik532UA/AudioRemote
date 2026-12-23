@@ -1,4 +1,9 @@
-import { emptyConfig, type BoardConfig, type PlayPolicy } from '#lib/audio/boardConfig.ts';
+import {
+	emptyConfig,
+	type BoardConfig,
+	type PlayPolicy,
+	type TrackSetting
+} from '#lib/audio/boardConfig.ts';
 import type { SourceTrack } from '#lib/audio/source.ts';
 import type { BoardTrack } from '#lib/board/editor.ts';
 
@@ -26,22 +31,57 @@ import type { BoardTrack } from '#lib/board/editor.ts';
  * змінило.
  */
 
-/** Список на екрані → те, що ляже у файл теки. */
-export function toConfig(entries: readonly BoardTrack[], play: PlayPolicy): BoardConfig {
+/** Скільки чекати на файл, який зник із теки. */
+const KEEP_MISSING_DAYS = 90;
+
+/**
+ * Список на екрані → те, що ляже у файл теки.
+ *
+ * `previous` — те, що у файлі було. З нього беруться треки, яких зараз у теці
+ * НЕМАЄ: зовнішній диск відʼєднали, підпапку перенесли на хвилину. Без цього одна
+ * правка стирала б розклад і клавіші всіх відсутніх. Стають вони на своє місце —
+ * після того ж сусіда, — а через три місяці забуваються, щоб файл не ріс вічно.
+ */
+export function toConfig(
+	entries: readonly BoardTrack[],
+	play: PlayPolicy,
+	previous: BoardConfig = emptyConfig(),
+	now = new Date()
+): BoardConfig {
+	const tracks = entries.map(toSetting);
+	const oldest = now.getTime() - KEEP_MISSING_DAYS * 24 * 3600 * 1000;
+
+	previous.tracks.forEach((setting, at) => {
+		if (tracks.some((track) => track.path === setting.path)) return;
+		const missingSince = setting.missingSince ?? now.toISOString().slice(0, 10);
+		if (Date.parse(missingSince) < oldest) return;
+
+		const { hotkey, ...rest } = setting;
+		// Клавішу, яку тим часом дали іншому, назад не повертаємо: вона унікальна.
+		const taken = tracks.some((track) => track.hotkey === hotkey);
+		const before = previous.tracks[at - 1]?.path;
+		const place = tracks.findIndex((track) => track.path === before) + 1;
+		tracks.splice(place, 0, { ...rest, ...(hotkey && !taken ? { hotkey } : {}), missingSince });
+	});
+
 	return {
 		...emptyConfig(),
 		...(play.autoNext || play.repeat !== 'none' ? { play: { ...play } } : {}),
-		tracks: entries.map((entry) => ({
-			path: entry.path,
-			...(entry.title !== entry.fileName ? { title: entry.title } : {}),
-			...(entry.color ? { color: entry.color } : {}),
-			...(entry.icon ? { icon: entry.icon } : {}),
-			...(entry.hotkey ? { hotkey: entry.hotkey } : {}),
-			...(entry.visibility === 'all' ? {} : { visibility: entry.visibility }),
-			...(entry.plays > 1 ? { plays: entry.plays } : {}),
-			...(entry.gapSec > 0 ? { gapSec: entry.gapSec } : {}),
-			...(entry.trigger ? { trigger: entry.trigger } : {})
-		}))
+		tracks
+	};
+}
+
+function toSetting(entry: BoardTrack): TrackSetting {
+	return {
+		path: entry.path,
+		...(entry.title !== entry.fileName ? { title: entry.title } : {}),
+		...(entry.color ? { color: entry.color } : {}),
+		...(entry.icon ? { icon: entry.icon } : {}),
+		...(entry.hotkey ? { hotkey: entry.hotkey } : {}),
+		...(entry.visibility === 'all' ? {} : { visibility: entry.visibility }),
+		...(entry.plays > 1 ? { plays: entry.plays } : {}),
+		...(entry.gapSec > 0 ? { gapSec: entry.gapSec } : {}),
+		...(entry.trigger ? { trigger: entry.trigger } : {})
 	};
 }
 

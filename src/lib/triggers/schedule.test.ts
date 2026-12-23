@@ -159,6 +159,13 @@ describe('блоки розкладу та точки часу', () => {
 		});
 	});
 
+	it('сьогоднішній час минув, а інших днів немає — наступний раз через тиждень', () => {
+		const now = monday(11, 0);
+		const next = nextDue([{ id: 'b', days: [0], times: ['10:00'] }], now);
+		expect(next?.time).toBe('10:00');
+		expect(next?.at.getTime()).toBe(monday(10, 0).getTime() + 7 * 24 * 3600 * 1000);
+	});
+
 	it('nextDue повертає null для порожніх блоків', () => {
 		expect(nextDue([])).toBeNull();
 		expect(nextDue([{ id: 'b', days: [0], times: [] }])).toBeNull();

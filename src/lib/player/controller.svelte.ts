@@ -16,7 +16,7 @@ import type { BoardEditor, BoardTrack } from '#lib/board/editor.ts';
 import type { ActiveBoard } from '#lib/board/session.svelte.ts';
 import { closeChannel, openChannel, publishTracks } from '#lib/net/admin.ts';
 import { ensureBoard, publishLibrary, publishState } from '#lib/net/board.ts';
-import type { AdminCommandType, BoardInfo, Command, Track } from '#lib/net/boardTypes.ts';
+import type { AdminCommandType, BoardInfo, Command } from '#lib/net/boardTypes.ts';
 import { pruneAcks, watchCommands } from '#lib/net/commands.ts';
 import { trackPresence, watchConnection, watchPresence } from '#lib/net/presence.ts';
 import {
@@ -27,22 +27,23 @@ import {
 	type HotkeyAction
 } from '#lib/hotkeys/hotkeys.ts';
 import { describeError } from '#lib/net/describeError.ts';
+import { packTracks } from '#lib/board/trackWire.ts';
 import { mark } from '#lib/services/breadcrumbs.ts';
+import { latestOnly } from '#lib/services/latestOnly.ts';
 import { deckLog, type DeckSource } from '#lib/services/deckLog.svelte.ts';
 import { emptyTrigger, type TrackTrigger } from '#lib/triggers/trigger.ts';
 import { triggerWatcher } from '#lib/triggers/watcher.svelte.ts';
 import { schedulerWatcher } from '#lib/triggers/scheduler.svelte.ts';
 import { AUTO_MIN_MS, nextAfter } from './nextTrack';
 import { applyPatchedTracks } from './adminPatch';
-import { toConfig, toEntries } from './configMap';
+import { toCloud } from './cloudLibrary';
+import { toEntries } from './configMap';
 import { executeRemote } from './remoteCommand';
+import { SettingsFile } from './settingsFile.svelte';
 import { ScheduleQueue, type QueuedTrack } from './scheduleQueue.svelte';
 
 /** Трек так, як його бачить дошка. Форма спільна з пультом — див. `editor.ts`. */
 export type { BoardTrack };
-
-/** Скільки чекати, перш ніж писати налаштування в теку. */
-const SAVE_DELAY_MS = 500;
 
 /** Скільки мовчати, перш ніж казати «бази не чути»: сокет піднімається не миттєво. */
 const OFFLINE_GRACE_MS = 6000;
@@ -85,9 +86,6 @@ export class PlayerController implements BoardEditor {
 	/** Підписи пультів: знімок присутності розбирає журнал, другий раз — нема з чого. */
 	readonly names = $derived(deckLog.names);
 
-	/** `false` — теку видали лише на читання, налаштування не збережуться. */
-	configWritable = $state(true);
-
 	/**
 	 * БАЗА НЕ ПРИЙНЯЛА СПИСОК ТРЕКІВ. Ключ перекладу або `null`.
 	 *
@@ -101,6 +99,10 @@ export class PlayerController implements BoardEditor {
 	 * Тепер той, у кого є що виправити, бачить це там, де він стоїть.
 	 */
 	libraryTrouble = $state<string | null>(null);
+	/** Назви треків, які на пульт не поїхали: шлях до файлу довший за межу бази. */
+	librarySkipped = $state<string[]>([]);
+	/** Адміністратор бачить старий список: база не прийняла нового. */
+	adminTrouble = $state(false);
 
 	/**
 	 * Базу не чути. Показувати це ОБОВ'ЯЗКОВО: без бази сторінка виглядає
@@ -125,12 +127,13 @@ export class PlayerController implements BoardEditor {
 
 	readonly engine: AudioEngine;
 	private readonly source: AudioSource;
+	/** Файл налаштувань у теці. */
+	readonly settings: SettingsFile;
 	readonly scheduleQueue = new ScheduleQueue();
 	private readonly cleanups: (() => void)[] = [];
 	private publishing = false;
 	/** Стан змінився, поки йшов запис. Оголосимо, щойно звільниться. */
 	private pendingAnnounce = false;
-	private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
 	/**
 	 * Сторінку вже покинули.
@@ -155,6 +158,10 @@ export class PlayerController implements BoardEditor {
 		 * переживає перезавантаження. Плеєр цієї різниці не бачить.
 		 */
 		this.source = source ?? (runningInTauri() ? new TauriFolderSource() : new LocalFolderSource());
+		this.settings = new SettingsFile(this.source, () => ({
+			entries: this.snapshot(),
+			play: this.play
+		}));
 		this.engine = new AudioEngine(this.source);
 		this.engine.onFinished = (trackId) => this.continueAfter(trackId);
 	}
@@ -199,8 +206,7 @@ export class PlayerController implements BoardEditor {
 	/** Змінити політику. Пишеться у файл теки так само відкладено, як і решта. */
 	setPlay(patch: Partial<PlayPolicy>): void {
 		this.play = { ...this.play, ...patch };
-		if (this.saveTimer) clearTimeout(this.saveTimer);
-		this.saveTimer = setTimeout(() => void this.save(), SAVE_DELAY_MS);
+		this.settings.schedule();
 	}
 
 	get supported(): boolean {
@@ -400,8 +406,8 @@ export class PlayerController implements BoardEditor {
 	}
 
 	stop(): void {
+		this.settings.close();
 		this.stopped = true;
-		if (this.saveTimer) clearTimeout(this.saveTimer);
 		for (const cleanup of this.cleanups.splice(0)) cleanup();
 		/*
 		 * Канал лише ВІДПИСУЄТЬСЯ, а не закривається: закрити його означало б
@@ -431,8 +437,10 @@ export class PlayerController implements BoardEditor {
 	async rescan(): Promise<void> {
 		this.scanning = true;
 		try {
+			// Правка, яка ще чекає на запис, інакше загубилась би: далі читається файл.
+			await this.settings.flush();
 			const scanned = await this.source.scan();
-			const config = await this.source.readConfig();
+			const config = await this.settings.read();
 
 			this.entries = toEntries(scanned, config);
 			this.play = { ...DEFAULT_PLAY, ...(config.play ?? {}) };
@@ -441,7 +449,9 @@ export class PlayerController implements BoardEditor {
 			const snap = this.snapshot();
 			triggerWatcher.sync(snap);
 			schedulerWatcher.sync(snap);
-			await this.publish();
+			// Без очікування: офлайн запис не завершується, доки не повернеться мережа.
+			void this.publish();
+			this.publishAdmin();
 		} finally {
 			this.scanning = false;
 		}
@@ -517,7 +527,7 @@ export class PlayerController implements BoardEditor {
 			if (hotkey !== null && entry.hotkey === hotkey) return { ...entry, hotkey: null };
 			return entry;
 		});
-		void this.persist();
+		this.persist();
 	}
 
 	/**
@@ -541,12 +551,12 @@ export class PlayerController implements BoardEditor {
 		const next = [...this.entries];
 		[next[from], next[to]] = [next[to], next[from]];
 		this.entries = next;
-		void this.persist();
+		this.persist();
 	}
 
 	private update(trackId: string, change: (entry: BoardTrack) => BoardTrack): void {
 		this.entries = this.entries.map((entry) => (entry.id === trackId ? change(entry) : entry));
-		void this.persist();
+		this.persist();
 	}
 
 	/**
@@ -573,11 +583,13 @@ export class PlayerController implements BoardEditor {
 	/**
 	 * Зберегти рішення: файл у теці плюс оголошення пульту.
 	 *
-	 * Запис у файл ВІДКЛАДЕНИЙ: пересування треку через пів списку — це десяток
-	 * перестановок, і писати файл після кожної означало б десяток записів на
-	 * диск людини. Оголошення пульту йде одразу: там затримку видно.
+	 * Запис у файл відкладений (`settingsFile.svelte.ts`), оголошення пульту йде
+	 * одразу: там затримку видно.
+	 *
+	 * Мережі тут не чекає ніхто: без інтернету запис у базу не завершується, і
+	 * файл, який стояв у черзі після нього, не писався ніколи.
 	 */
-	private async persist(): Promise<void> {
+	private persist(): void {
 		/*
 		 * Порядок для рушія — ОКРЕМО від оголошення пульту.
 		 *
@@ -586,18 +598,11 @@ export class PlayerController implements BoardEditor {
 		 * знав жодного треку, і на кожне натискання приходило «немає такого файлу».
 		 */
 		this.engine.setOrder(this.visible);
-		await this.publish();
+		this.settings.schedule();
+		void this.publish();
 		// Адміністратор бачить те саме, що й людина за комп'ютером, — інакше його
 		// наступна правка поїхала б із застарілим номером і була б відхилена.
-		await this.publishAdmin();
-		if (this.saveTimer) clearTimeout(this.saveTimer);
-		this.saveTimer = setTimeout(() => void this.save(), SAVE_DELAY_MS);
-	}
-
-	private async save(): Promise<void> {
-		if (this.stopped) return;
-		const config = toConfig(this.entries, this.play);
-		this.configWritable = await this.source.writeConfig(config);
+		this.publishAdmin();
 	}
 
 	/**
@@ -617,34 +622,16 @@ export class PlayerController implements BoardEditor {
 	 * усі цифри після нього — і «трійка» на двох екранах знову вказувала б на
 	 * різні треки (та сама причина, з якої колись з'явився `order`).
 	 */
-	private async publish(): Promise<void> {
+	private readonly publish = latestOnly(() => this.publishNow());
+
+	private async publishNow(): Promise<void> {
 		if (!this.ownershipKnown || !this.owned || this.stopped) return;
 
-		const forCloud: Record<string, Track> = {};
-		this.forRemote.forEach((entry, index) => {
-			const key = this.keyLabels[entry.id];
-			forCloud[entry.id] = {
-				title: entry.title,
-				path: entry.path,
-				durationMs: 0,
-				order: index,
-				...(key ? { key } : {}),
-				...(entry.hotkey ? { hotkey: entry.hotkey } : {}),
-				...(entry.color ? { color: entry.color } : {}),
-				...(entry.icon ? { icon: entry.icon } : {}),
-				/*
-				 * Пульту їде САМ ФАКТ, а не тригер: у тригері адреса чужого сервера
-				 * й заголовки з ключем доступу, а бібліотеку читає кожен, хто на
-				 * дошці. Без цього рядка блискавку біля треку бачив би лише той, хто
-				 * стоїть за комп'ютером, — а питання «чому воно заграло саме́»
-				 * виникає саме в того, хто з телефоном.
-				 */
-				...(entry.trigger?.on ? { auto: true } : {})
-			};
-		});
+		const { tracks, skipped } = toCloud(this.forRemote, this.keyLabels);
+		this.librarySkipped = skipped;
 
 		try {
-			await publishLibrary(this.board.key, forCloud);
+			await publishLibrary(this.board.key, tracks);
 			this.libraryTrouble = null;
 		} catch (error) {
 			/*
@@ -748,7 +735,7 @@ export class PlayerController implements BoardEditor {
 		this.adminKey = key;
 		await openChannel(key);
 		this.adminOn = true;
-		await this.publishAdmin();
+		this.publishAdmin();
 		this.adminStop = await watchCommands<AdminCommandType>(adminPath(key), (command) =>
 			this.executeAdmin(command)
 		);
@@ -758,6 +745,7 @@ export class PlayerController implements BoardEditor {
 	async disableAdmin(): Promise<void> {
 		await this.closeAdmin();
 		this.adminOn = false;
+		this.adminTrouble = false;
 	}
 
 	private async closeAdmin(): Promise<void> {
@@ -774,14 +762,27 @@ export class PlayerController implements BoardEditor {
 	 * правку: адміністратор надсилає той номер, який бачив, і якщо дошку тим
 	 * часом уже змінили — правка відхиляється, а не затирає чужу.
 	 */
-	private async publishAdmin(): Promise<void> {
+	private publishAdmin(): void {
 		if (!this.adminKey) return;
 		this.adminRev += 1;
-		await publishTracks(this.adminKey, {
-			rev: this.adminRev,
-			json: JSON.stringify(this.snapshot())
-		}).catch(() => undefined);
+		void this.sendAdmin();
 	}
+
+	private readonly sendAdmin = latestOnly(async () => {
+		if (!this.adminKey || this.stopped) return;
+		try {
+			await publishTracks(this.adminKey, {
+				rev: this.adminRev,
+				json: JSON.stringify(packTracks(this.snapshot()))
+			});
+			this.adminTrouble = false;
+		} catch (error) {
+			// Мовчати не можна: адміністратор правив би вчорашній список, і жодна
+			// його правка не приймалася б — без жодного пояснення з обох боків.
+			this.adminTrouble = true;
+			mark(`admin:denied ${String(error).slice(0, 60)}`);
+		}
+	});
 
 	/**
 	 * Виконати те, що попросив адміністратор.
@@ -809,7 +810,7 @@ export class PlayerController implements BoardEditor {
 			const snap = this.snapshot();
 			triggerWatcher.sync(snap);
 			schedulerWatcher.sync(snap);
-			await this.persist();
+			this.persist();
 			return null;
 		} catch {
 			return 'admin.badPatch';

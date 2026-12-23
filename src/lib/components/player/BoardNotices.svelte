@@ -4,9 +4,9 @@
 	import type { PlayerController } from '#lib/player/controller.svelte.ts';
 
 	/**
-	 * ТРИ МОВЧАЗНІ ВІДМОВИ, які раніше було видно лише на чужому екрані.
+	 * МОВЧАЗНІ ВІДМОВИ, які раніше було видно лише на чужому екрані.
 	 *
-	 * Усі три зроблені з однієї помилки: щось не вийшло, а сторінка виглядає
+	 * Усі зроблені з однієї помилки: щось не вийшло, а сторінка виглядає
 	 * бездоганно. База не відповідає — SDK тримає запис у локальній черзі й не
 	 * скаржиться. Правила відкинули бібліотеку — єдиним слідом був напис «на
 	 * плеєрі ще не обрано папку» на ПУЛЬТІ, і причину тричі шукали в папці, хоч
@@ -38,7 +38,28 @@
 	</p>
 {/if}
 
-{#if controller.sourceStatus !== 'none' && controller.supported && !controller.configWritable}
+{#if controller.librarySkipped.length > 0}
+	<p class="note note--warn" data-testid="library-skipped-error">
+		<IconWarning size={18} aria-hidden="true" />
+		<span>{t('player.librarySkipped', { names: controller.librarySkipped.join(', ') })}</span>
+	</p>
+{/if}
+
+{#if controller.adminTrouble}
+	<p class="note note--warn" role="alert" data-testid="admin-publish-error">
+		<IconWarning size={18} aria-hidden="true" />
+		<span>{t('player.adminDenied')}</span>
+	</p>
+{/if}
+
+{#if controller.settings.broken}
+	<p class="note note--warn" role="alert" data-testid="config-broken-error">
+		<IconWarning size={18} aria-hidden="true" />
+		<span>{t('player.configBroken')}</span>
+	</p>
+{/if}
+
+{#if controller.sourceStatus !== 'none' && controller.supported && !controller.settings.writable}
 	<p class="note note--warn" data-testid="config-readonly">
 		<IconWarning size={18} aria-hidden="true" />
 		<span>{t('player.configReadonly')}</span>

@@ -137,7 +137,10 @@ export interface NextDue {
 }
 
 /**
- * Знайти найближчу наступну точку розкладу протягом наступних 7 днів.
+ * Знайти найближчу наступну точку розкладу.
+ *
+ * Сім днів уперед ВКЛЮЧНО: коли єдиний день розкладу — сьогодні, а час уже
+ * минув, наступний раз — рівно через тиждень.
  */
 export function nextDue(blocks: readonly ScheduleBlock[], now: Date = new Date()): NextDue | null {
 	const active = blocks.filter((b) => b.days.length > 0 && b.times.length > 0);
@@ -146,7 +149,7 @@ export function nextDue(blocks: readonly ScheduleBlock[], now: Date = new Date()
 	const today = (now.getDay() + 6) % 7;
 	const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-	for (let offset = 0; offset < 7; offset += 1) {
+	for (let offset = 0; offset <= 7; offset += 1) {
 		const day = (today + offset) % 7;
 		const matchingBlocks = active.filter((b) => b.days.includes(day));
 		if (matchingBlocks.length === 0) continue;

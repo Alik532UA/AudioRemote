@@ -1,6 +1,5 @@
 import { isColorSlug } from '#lib/config/trackColors.ts';
 import { KEY_CODE } from '#lib/hotkeys/hotkeys.ts';
-import { mark } from '#lib/services/breadcrumbs.ts';
 import {
 	TRIGGER_TESTS,
 	type TrackTrigger,
@@ -132,6 +131,11 @@ export interface TrackSetting {
 	 * знати.
 	 */
 	trigger?: TrackTrigger;
+	/**
+	 * Відколи файлу немає в теці (`2026-12-23`). Є лише у відсутніх: диск
+	 * відʼєднали — і рішення про ці треки чекають, доки він повернеться.
+	 */
+	missingSince?: string;
 }
 
 /**
@@ -208,7 +212,10 @@ function toSetting(value: unknown): TrackSetting | null {
 		...(hotkey && KEY_CODE.test(hotkey) ? { hotkey } : {}),
 		...(playsOf(record) > 1 ? { plays: playsOf(record) } : {}),
 		...(gapOf(record) > 0 ? { gapSec: gapOf(record) } : {}),
-		...(visibilityOf(record) === 'all' ? {} : { visibility: visibilityOf(record) })
+		...(visibilityOf(record) === 'all' ? {} : { visibility: visibilityOf(record) }),
+		...(typeof record.missingSince === 'string' && !Number.isNaN(Date.parse(record.missingSince))
+			? { missingSince: record.missingSince }
+			: {})
 	};
 }
 
@@ -345,26 +352,6 @@ function toSchedule(value: unknown): WeekSchedule | null {
 }
 
 /**
- * Прочитати налаштування з теки.
- *
- * Будь-яка невдача — це «налаштувань немає», а не помилка: файлу може не бути
- * (тека новенька), його міг зіпсувати редактор, теку могли дати лише на
- * читання. У жодному з цих випадків не можна ні впасти, ні стерти те, що там
- * лежить.
- */
-export async function readConfig(folder: FileSystemDirectoryHandle): Promise<BoardConfig> {
-	try {
-		const handle = await folder.getFileHandle(CONFIG_FILE);
-		const config = parseConfig(await (await handle.getFile()).text());
-		mark(`config:read ${config.tracks.length}`);
-		return config;
-	} catch {
-		mark('config:none');
-		return emptyConfig();
-	}
-}
-
-/**
  * РОЗБІР ОКРЕМО ВІД ЧИТАННЯ ФАЙЛУ.
  *
  * Той самий файл лежить у тій самій папці, але дістають його двома різними
@@ -372,12 +359,16 @@ export async function readConfig(folder: FileSystemDirectoryHandle): Promise<Boa
  * шляхом. Правила ж розбору однакові, і роздвоювати їх не можна: розійшлися б
  * тихо, і папка, налаштована в одному, читалася б без кольорів у другому.
  */
-export function parseConfig(text: string): BoardConfig {
+export const parseConfig = (text: string): BoardConfig => parseConfigText(text) ?? emptyConfig();
+
+/** Те саме, але зіпсований файл — `null`: перед записом його треба зберегти. */
+export function parseConfigText(text: string): BoardConfig | null {
 	try {
 		const parsed: unknown = JSON.parse(text);
-		if (typeof parsed !== 'object' || parsed === null) return emptyConfig();
+		if (typeof parsed !== 'object' || parsed === null) return null;
 
 		const record = parsed as Record<string, unknown>;
+		if (record.tracks !== undefined && !Array.isArray(record.tracks)) return null;
 		const tracks = Array.isArray(record.tracks)
 			? record.tracks.map(toSetting).filter((entry): entry is TrackSetting => entry !== null)
 			: [];
@@ -385,35 +376,10 @@ export function parseConfig(text: string): BoardConfig {
 		const play = toPlay(record.play);
 		return { schema: SCHEMA, tracks, ...(play ? { play } : {}) };
 	} catch {
-		// Зіпсований файл — це «налаштувань немає», а не привід падати.
-		return emptyConfig();
+		return null;
 	}
 }
 
 /** Текст файлу. Із відступами: його читає людина, а не лише ми. */
 export const serializeConfig = (config: BoardConfig): string =>
 	JSON.stringify({ ...config, schema: SCHEMA }, null, '\t');
-
-/**
- * Записати налаштування в теку. `false` — записати не вдалося.
- *
- * Найчастіша причина — тека видана лише на читання. Це не привід ні падати, ні
- * скаржитися щоразу: застосунок далі працює, просто підписи живуть до кінця
- * сеансу. Сторінка каже про це один раз.
- */
-export async function writeConfig(
-	folder: FileSystemDirectoryHandle,
-	config: BoardConfig
-): Promise<boolean> {
-	try {
-		const handle = await folder.getFileHandle(CONFIG_FILE, { create: true });
-		const writable = await handle.createWritable();
-		await writable.write(serializeConfig(config));
-		await writable.close();
-		mark(`config:write ${config.tracks.length}`);
-		return true;
-	} catch (error) {
-		mark(`config:write-failed ${String(error).slice(0, 60)}`);
-		return false;
-	}
-}

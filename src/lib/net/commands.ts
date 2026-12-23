@@ -1,3 +1,4 @@
+import { mark } from '#lib/services/breadcrumbs.ts';
 import { connect } from './firebase';
 import {
 	ACK_TIMEOUT_MS,
@@ -66,19 +67,35 @@ function channel(base: string): string {
 /** Зсув годинника цього пристрою відносно сервера, у мілісекундах. */
 let serverOffset = 0;
 
+/** Скільки чекати на перший зсув: офлайн він не приїде, а працювати треба. */
+const OFFSET_WAIT_MS = 3_000;
+
+/**
+ * Завершується з ПЕРШИМ значенням, а не з підпискою: до нього `serverNow()` — це
+ * годинник пристрою, і приймач з годинником, що збився, викидав би свіжі команди
+ * як прострочені.
+ */
 async function trackServerOffset(): Promise<void> {
 	const { db } = await connect();
 	const { onValue, ref } = await import('firebase/database');
-	onValue(ref(db, '.info/serverTimeOffset'), (snapshot) => {
-		serverOffset = (snapshot.val() as number | null) ?? 0;
+	await new Promise<void>((resolve) => {
+		const timer = setTimeout(resolve, OFFSET_WAIT_MS);
+		onValue(ref(db, '.info/serverTimeOffset'), (snapshot) => {
+			serverOffset = (snapshot.val() as number | null) ?? 0;
+			clearTimeout(timer);
+			resolve();
+		});
 	});
 }
 
-let offsetTracked = false;
-async function ensureOffset(): Promise<void> {
-	if (offsetTracked) return;
-	offsetTracked = true;
-	await trackServerOffset();
+/** Обіцянка, а не прапорець: невдала спроба мусить лишити місце наступній. */
+let offsetReady: Promise<void> | null = null;
+function ensureOffset(): Promise<void> {
+	offsetReady ??= trackServerOffset().catch((error: unknown) => {
+		offsetReady = null;
+		throw error;
+	});
+	return offsetReady;
 }
 
 /** Поточний серверний час, як його бачить цей пристрій. */
@@ -198,21 +215,36 @@ export async function watchCommands<
 		const command = snapshot.val() as C | null;
 		if (!id || !command) return;
 
-		const drop = () => remove(ref(db, `${cmdPath(base)}/${id}`));
+		const drop = () =>
+			remove(ref(db, `${cmdPath(base)}/${id}`)).catch((error: unknown) =>
+				mark(`command:drop-failed ${String(error).slice(0, 60)}`)
+			);
 
 		/*
 		 * ПРОСТРОЧЕНА КОМАНДА ПРИБИРАЄТЬСЯ МОВЧКИ — без квитанції.
 		 *
 		 * Квитанція на неї була б гіршою за мовчання: пульт, який її надіслав,
 		 * давно закритий, а той, хто відкриє його завтра, побачив би відповідь
-		 * на натискання, якого не робив.
+		 * на натискання, якого не робив. Слід лишається в журналі: «пульт тисне, а
+		 * нічого не грає» інакше нічим пояснити.
 		 */
-		if (serverNow() - command.at > COMMAND_TTL_MS) {
+		const age = serverNow() - command.at;
+		if (age > COMMAND_TTL_MS) {
+			mark(`command:stale ${command.type} ${Math.round(age / 1000)}s`);
 			void drop();
 			return;
 		}
 
-		void handle(command)
+		/*
+		 * Виняток — теж відповідь: без квитанції пульт чекав би весь час і сказав
+		 * би «плеєр не відповів», хоч плеєр відкритий.
+		 */
+		const run = async () => handle(command);
+		void run()
+			.catch((error: unknown) => {
+				mark(`command:failed ${command.type} ${String(error).slice(0, 60)}`);
+				return 'error.unknown';
+			})
 			.then((error) =>
 				set(ref(db, `${ackPath(base)}/${id}`), {
 					ok: error === null,
@@ -220,6 +252,7 @@ export async function watchCommands<
 					at: serverTimestamp()
 				})
 			)
+			.catch((error: unknown) => mark(`command:ack-failed ${String(error).slice(0, 60)}`))
 			.finally(drop);
 	});
 }

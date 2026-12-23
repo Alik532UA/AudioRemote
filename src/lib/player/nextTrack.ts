@@ -1,4 +1,4 @@
-import type { PlayPolicy } from '#lib/audio/boardConfig.ts';
+import type { PlayPolicy, TrackVisibility } from '#lib/audio/boardConfig.ts';
 
 /**
  * ЩО ГРАТИ ПІСЛЯ ТРЕКУ, ЯКИЙ ДОГРАВ САМ.
@@ -46,4 +46,28 @@ export function nextAfter(
 	if (next) return next.id;
 
 	return policy.repeat === 'all' ? (list[0]?.id ?? null) : null;
+}
+
+/**
+ * СУСІД ДЛЯ ПУЛЬТА: найближчий у той бік трек, який пульту показують.
+ *
+ * Іти по списку приймача не можна — у ньому є «лише тут», і «далі» з телефона
+ * вмикало б на заході саме те, що спеціально сховали. Місце ж рахується в повному
+ * списку: якщо зараз грає схований, «далі» — це перший видимий після нього.
+ *
+ * Не грає нічого — «далі» веде на перший, «назад» на останній.
+ */
+export function neighbourForRemote(
+	list: readonly { id: string; visibility: TrackVisibility }[],
+	current: string | null,
+	step: 1 | -1
+): string | null {
+	const at = list.findIndex((entry) => entry.id === current);
+	const from = at === -1 && step === -1 ? 0 : at;
+
+	for (let shift = 1; shift <= list.length; shift += 1) {
+		const entry = list[(from + shift * step + list.length) % list.length];
+		if (entry.visibility === 'all') return entry.id;
+	}
+	return null;
 }

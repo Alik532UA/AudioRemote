@@ -3,6 +3,7 @@ import type { ActiveBoard } from '#lib/board/session.svelte.ts';
 import { watchInfo, watchLibrary, watchState } from '#lib/net/board.ts';
 import type { BoardInfo, CommandType, Library, PlayerState, Track } from '#lib/net/boardTypes.ts';
 import { sendCommand, serverNow, waitForAck } from '#lib/net/commands.ts';
+import { VOLUME_HOLD_MS } from './latch';
 import { hasPlayer, trackPresence, watchPresence } from '#lib/net/presence.ts';
 import { MAX_WHO } from '#lib/net/panelTypes.ts';
 import { settings } from '#lib/settings/settings.svelte.ts';
@@ -153,7 +154,7 @@ export class RemoteController {
 				this.libraryKnown = true;
 			})
 		);
-		this.track(await watchState(this.board.key, (state) => (this.state = state)));
+		this.track(await watchState(this.board.key, (state) => this.sawState(state)));
 		this.track(
 			await watchPresence(this.board.key, (present) => {
 				this.playerOnline = hasPlayer(present);
@@ -176,6 +177,7 @@ export class RemoteController {
 
 	stop(): void {
 		this.stopped = true;
+		this.wantVolume(null);
 		for (const cleanup of this.cleanups.splice(0)) cleanup();
 	}
 
@@ -228,9 +230,31 @@ export class RemoteController {
 		return this.mutedFrom !== null;
 	}
 
-	/** Поточна гучність у відсотках, як її оголосив приймач. */
+	/**
+	 * Гучність, яку щойно наказали звідси, — доки приймач її не підтвердить.
+	 *
+	 * Команда йде із затримкою й ще летить туди й назад. П'ять швидких «+5»,
+	 * рахуючи від ОГОЛОШЕНОЇ гучності, усі дали б одне й те саме число, тобто
+	 * один крок замість п'яти. Не підтвердив за дві секунди — показуємо правду.
+	 */
+	private wantedVolume = $state<number | null>(null);
+	private wantedTimer: ReturnType<typeof setTimeout> | null = null;
+
+	private wantVolume(percent: number | null): void {
+		if (this.wantedTimer) clearTimeout(this.wantedTimer);
+		this.wantedVolume = percent;
+		this.wantedTimer =
+			percent === null ? null : setTimeout(() => this.wantVolume(null), VOLUME_HOLD_MS);
+	}
+
+	private sawState(state: RemoteController['state']): void {
+		this.state = state;
+		if (state && Math.round(state.volume * 100) === this.wantedVolume) this.wantVolume(null);
+	}
+
+	/** Гучність у відсотках: наказана звідси, а без неї — оголошена приймачем. */
 	get volumePercent(): number {
-		return Math.round((this.state?.volume ?? 0) * 100);
+		return this.wantedVolume ?? Math.round((this.state?.volume ?? 0) * 100);
 	}
 
 	/** Змінити гучність на стільки відсотків. */
@@ -356,6 +380,7 @@ export class RemoteController {
 	}
 
 	setVolume(percent: number): void {
+		this.wantVolume(Math.round(percent));
 		if (this.volumeTimer) clearTimeout(this.volumeTimer);
 		this.volumeTimer = setTimeout(() => {
 			void sendCommand(boardPath(this.board.key), 'volume', Math.round(percent), signature()).catch(
