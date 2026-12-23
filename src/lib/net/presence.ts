@@ -1,4 +1,5 @@
 import { boardPath } from '#lib/board/boardPath.ts';
+import { mark } from '#lib/services/breadcrumbs.ts';
 import { connect } from './firebase';
 import { MAX_SHEET, MAX_WHO } from './panelTypes';
 import type { BoardRole } from '#lib/board/myBoards.ts';
@@ -162,7 +163,11 @@ export async function trackPresence(
 	 * першого зʼявлення тут немає — воно було б другим записом тієї самої миті.
 	 */
 	const unwatch = onValue(ref(db, '.info/connected'), (snapshot) => {
-		if (snapshot.val() === true) void announce();
+		if (snapshot.val() !== true) return;
+		// Обрив посеред запису — звична річ: наступне зʼєднання оголосить знову.
+		announce().catch((error: unknown) =>
+			mark(`presence:announce-failed ${String(error).slice(0, 60)}`)
+		);
 	});
 
 	return () => {

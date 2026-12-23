@@ -1,5 +1,15 @@
 import { SvelteDate } from 'svelte/reactivity';
+import { readSessionJson, writeSessionJson } from '#lib/services/storage.ts';
 import { scheduleReady, type TrackTrigger } from './trigger';
+
+/** Що вже зіграло: у сховищі вкладки, бо перезавантаження в ту саму хвилину грало вдруге. */
+const FIRED_KEY = 'scheduleFired';
+
+const isFired = (value: unknown): value is Record<string, true> =>
+	typeof value === 'object' &&
+	value !== null &&
+	!Array.isArray(value) &&
+	Object.values(value).every((item) => item === true);
 
 /**
  * ПЛАНУВАЛЬНИК РОЗКЛАДУ: запуск треків за системним годинником.
@@ -20,7 +30,7 @@ import { scheduleReady, type TrackTrigger } from './trigger';
 export class SchedulerWatcher {
 	private timer: ReturnType<typeof setInterval> | null = null;
 	private lastTickMs = 0;
-	private firedToday: Record<string, boolean> = {};
+	private firedToday: Record<string, true> = readSessionJson(FIRED_KEY, {}, isFired);
 	private fire: ((trackId: string) => void) | null = null;
 	private missed: ((trackId: string, time: string) => void) | null = null;
 	private tracks: { id: string; trigger: TrackTrigger }[] = [];
@@ -39,6 +49,7 @@ export class SchedulerWatcher {
 				delete this.firedToday[key];
 			}
 		}
+		writeSessionJson(FIRED_KEY, this.firedToday);
 	}
 
 	sync(entries: readonly { id: string; trigger?: TrackTrigger | null }[]): void {
@@ -76,6 +87,15 @@ export class SchedulerWatcher {
 		this.lastTickMs = 0;
 	}
 
+	/** Записати ДО запуску; учорашнє при цьому відпадає. */
+	private remember(key: string, today: string): void {
+		this.firedToday = Object.fromEntries(
+			Object.entries(this.firedToday).filter(([old]) => old.includes(`|${today}|`))
+		);
+		this.firedToday[key] = true;
+		writeSessionJson(FIRED_KEY, this.firedToday);
+	}
+
 	tick(now: Date = new SvelteDate()): void {
 		const nowMs = now.getTime();
 		const today = (now.getDay() + 6) % 7;
@@ -105,7 +125,7 @@ export class SchedulerWatcher {
 						(this.lastTickMs > 0 && scheduledMs >= this.lastTickMs && scheduledMs <= nowMs);
 
 					if (isDueNow) {
-						this.firedToday[key] = true;
+						this.remember(key, todayDateStr);
 						if (nowMs - scheduledMs <= 120_000) {
 							this.fire?.(track.id);
 						} else {
@@ -113,7 +133,7 @@ export class SchedulerWatcher {
 						}
 					} else if (this.lastTickMs === 0 || scheduledMs < this.lastTickMs) {
 						// Подія була задовго до запуску планувальника сьогодні.
-						this.firedToday[key] = true;
+						this.remember(key, todayDateStr);
 					}
 				}
 			}

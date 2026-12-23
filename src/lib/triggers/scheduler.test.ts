@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SchedulerWatcher } from './scheduler.svelte';
 import type { TrackTrigger } from './trigger';
 
@@ -120,5 +120,39 @@ describe('SchedulerWatcher', () => {
 		const now2 = new Date(2026, 8, 21, 9, 0, 10);
 		watcher.tick(now2);
 		expect(fired).toEqual(['t1', 't1']);
+	});
+
+	describe('перезавантаження сторінки', () => {
+		afterEach(() => vi.unstubAllGlobals());
+
+		it('у ту саму хвилину не запускає трек удруге, а завтра запускає', () => {
+			const kept = new Map<string, string>();
+			vi.stubGlobal('window', {
+				sessionStorage: {
+					getItem: (key: string) => kept.get(key) ?? null,
+					setItem: (key: string, value: string) => void kept.set(key, value),
+					removeItem: (key: string) => void kept.delete(key)
+				}
+			});
+			const entry = [{ id: 't1', trigger: scheduleTrigger([0, 1], ['09:00']) }];
+			const fired: string[] = [];
+			const open = () => {
+				const watcher = new SchedulerWatcher();
+				watcher.onFire((id) => fired.push(id));
+				watcher.sync(entry);
+				return watcher;
+			};
+
+			const first = open();
+			first.tick(new Date(2026, 8, 21, 9, 0, 5));
+			first.stop();
+			const second = open();
+			second.tick(new Date(2026, 8, 21, 9, 0, 30));
+			expect(fired).toEqual(['t1']);
+
+			second.tick(new Date(2026, 8, 22, 9, 0, 0));
+			second.stop();
+			expect(fired).toEqual(['t1', 't1']);
+		});
 	});
 });
